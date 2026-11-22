@@ -1,0 +1,597 @@
+{
+  "version": "1.0.0",
+  "num_classes": 22,
+  "description": "SIDS 22-Class Agricultural Vision Taxonomy with FAO/IRAC Verified Agronomic Action Guidelines",
+  "classes": [
+    {
+      "id": 0,
+      "scientific_name": "Bemisia tabaci",
+      "common_name": "Cotton Whitefly",
+      "vernacular_name": "Safaid Makhi",
+      "order": "Hemiptera",
+      "biological_role": "HARMFUL_PEST",
+      "affected_crops": [
+        "cotton",
+        "tomato",
+        "chili",
+        "okra"
+      ],
+      "etl": {
+        "threshold": 5.0,
+        "unit": "adults_or_nymphs_per_leaf",
+        "rule": "Treat only if average density exceeds 5 whiteflies per leaf."
+      },
+      "chemical_remedy": {
+        "active_ingredient": "Pyriproxyfen 10.8% EC",
+        "mode_of_action": "Insect Growth Regulator (juvenile hormone mimic, IRAC 7C)",
+        "acre_dose_ml": 400.0,
+        "water_liters_per_acre": 100.0,
+        "tanks_per_acre_20L": 5,
+        "dose_per_tank_ml": 80.0
+      },
+      "alternative_chemical": "Diafenthiuron 500 SC (250 ml/acre)",
+      "biocontrol": "Conserve Chrysoperla carnea larvae; apply neem seed extract (5%).",
+      "cultural": "Avoid excessive nitrogenous fertilization which induces succulent growth."
+    },
+    {
+      "id": 1,
+      "scientific_name": "Amrasca biguttula",
+      "common_name": "Cotton Jassid",
+      "vernacular_name": "Hara Tela",
+      "order": "Hemiptera",
+      "biological_role": "HARMFUL_PEST",
+      "affected_crops": [
+        "cotton",
+        "okra",
+        "eggplant"
+      ],
+      "etl": {
+        "threshold": 1.5,
+        "unit": "nymphs_per_leaf",
+        "rule": "Treat when density reaches 1 to 2 nymphs per leaf with initial leaf curling/yellowing."
+      },
+      "chemical_remedy": {
+        "active_ingredient": "Flonicamid 50% WG",
+        "mode_of_action": "Selective chordotonal organ feeding blocker (IRAC 29)",
+        "acre_dose_ml": 60.0,
+        "water_liters_per_acre": 100.0,
+        "tanks_per_acre_20L": 5,
+        "dose_per_tank_ml": 12.0
+      },
+      "alternative_chemical": "Dinotefuran 20% SG (100 g/acre)",
+      "biocontrol": "Conserve spiders and predatory mirid bugs.",
+      "cultural": "Plant resistant hairy-leaved varieties."
+    },
+    {
+      "id": 2,
+      "scientific_name": "Thrips tabaci",
+      "common_name": "Cotton/Onion Thrips",
+      "vernacular_name": "Thrips",
+      "order": "Thysanoptera",
+      "biological_role": "HARMFUL_PEST",
+      "affected_crops": [
+        "cotton",
+        "onion",
+        "garlic",
+        "chili"
+      ],
+      "etl": {
+        "threshold": 8.0,
+        "unit": "thrips_per_leaf",
+        "rule": "Treat when count exceeds 8 to 10 thrips per leaf, especially during dry spells."
+      },
+      "chemical_remedy": {
+        "active_ingredient": "Spinetoram 11.7% SC",
+        "mode_of_action": "Nicotinic acetylcholine receptor allosteric modulator (IRAC 5)",
+        "acre_dose_ml": 100.0,
+        "water_liters_per_acre": 100.0,
+        "tanks_per_acre_20L": 5,
+        "dose_per_tank_ml": 20.0
+      },
+      "alternative_chemical": "Chlorfenapyr 360 SC (100 ml/acre)",
+      "biocontrol": "Encourage predatory anthocorid bugs (Orius spp.).",
+      "cultural": "Overhead sprinkler irrigation disrupts feeding."
+    },
+    {
+      "id": 3,
+      "scientific_name": "Pectinophora gossypiella",
+      "common_name": "Pink Bollworm",
+      "vernacular_name": "Gulabi Sundi",
+      "order": "Lepidoptera",
+      "biological_role": "HARMFUL_PEST",
+      "affected_crops": [
+        "cotton"
+      ],
+      "etl": {
+        "threshold": 5.0,
+        "unit": "percent_rosetted_flowers_or_bolls",
+        "rule": "Treat if 5% rosetted flowers or 5% sampled bolls show entrance larvae."
+      },
+      "chemical_remedy": {
+        "active_ingredient": "Emamectin Benzoate 5% SG",
+        "mode_of_action": "Glutamate-gated chloride channel allosteric modulator (IRAC 6)",
+        "acre_dose_ml": 100.0,
+        "water_liters_per_acre": 100.0,
+        "tanks_per_acre_20L": 5,
+        "dose_per_tank_ml": 20.0
+      },
+      "alternative_chemical": "Spinosad 240 SC (100 ml/acre)",
+      "biocontrol": "Release Trichogramma chilonis egg parasitoid cards (40,000/acre).",
+      "cultural": "Install Gossyplure sex pheromone delta traps (5 per acre)."
+    },
+    {
+      "id": 4,
+      "scientific_name": "Helicoverpa armigera",
+      "common_name": "American Bollworm / Fruit Borer",
+      "vernacular_name": "American Sundi",
+      "order": "Lepidoptera",
+      "biological_role": "HARMFUL_PEST",
+      "affected_crops": [
+        "cotton",
+        "tomato",
+        "chickpea",
+        "maize"
+      ],
+      "etl": {
+        "threshold": 3.0,
+        "unit": "larvae_per_meter_row",
+        "rule": "Treat when 3 early-instar larvae per meter row or 5% boll damage observed."
+      },
+      "chemical_remedy": {
+        "active_ingredient": "Chlorantraniliprole 18.5% SC",
+        "mode_of_action": "Ryanodine receptor modulator (IRAC 28)",
+        "acre_dose_ml": 50.0,
+        "water_liters_per_acre": 100.0,
+        "tanks_per_acre_20L": 5,
+        "dose_per_tank_ml": 10.0
+      },
+      "alternative_chemical": "Indoxacarb 14.5% SC (200 ml/acre)",
+      "biocontrol": "Spray Helicoverpa Nuclear Polyhedrosis Virus (HaNPV) @ 250 LE/acre.",
+      "cultural": "Plant African marigold trap crop borders."
+    },
+    {
+      "id": 5,
+      "scientific_name": "Earias insulana",
+      "common_name": "Spotted Bollworm",
+      "vernacular_name": "Chitkabri Sundi",
+      "order": "Lepidoptera",
+      "biological_role": "HARMFUL_PEST",
+      "affected_crops": [
+        "cotton",
+        "okra"
+      ],
+      "etl": {
+        "threshold": 3.0,
+        "unit": "larvae_per_meter_row",
+        "rule": "Treat when 3 larvae per meter row or terminal shoot wilting exceeds 5%."
+      },
+      "chemical_remedy": {
+        "active_ingredient": "Lufenuron 50 EC",
+        "mode_of_action": "Chitin biosynthesis inhibitor (IRAC 15)",
+        "acre_dose_ml": 200.0,
+        "water_liters_per_acre": 100.0,
+        "tanks_per_acre_20L": 5,
+        "dose_per_tank_ml": 40.0
+      },
+      "alternative_chemical": "Emamectin Benzoate 5% SG (100 g/acre)",
+      "biocontrol": "Trichogramma egg parasitoids.",
+      "cultural": "Clip and bury wilted terminal shoots promptly."
+    },
+    {
+      "id": 6,
+      "scientific_name": "Spodoptera litura",
+      "common_name": "Cotton / Tobacco Leafworm",
+      "vernacular_name": "Litter Sundi",
+      "order": "Lepidoptera",
+      "biological_role": "HARMFUL_PEST",
+      "affected_crops": [
+        "cotton",
+        "soybean",
+        "cabbage",
+        "tomato"
+      ],
+      "etl": {
+        "threshold": 1.0,
+        "unit": "egg_mass_or_2_larvae_per_meter",
+        "rule": "Treat at first sight of early gregarious larval clusters on skeletonized leaves."
+      },
+      "chemical_remedy": {
+        "active_ingredient": "Flubendiamide 480 SC",
+        "mode_of_action": "Ryanodine receptor modulator (IRAC 28)",
+        "acre_dose_ml": 50.0,
+        "water_liters_per_acre": 100.0,
+        "tanks_per_acre_20L": 5,
+        "dose_per_tank_ml": 10.0
+      },
+      "alternative_chemical": "Chlorantraniliprole 18.5% SC (50 ml/acre)",
+      "biocontrol": "SlNPV viral spray or Bacillus thuringiensis (Bt) kurstaki.",
+      "cultural": "Hand-pick egg masses and skeletonized leaves."
+    },
+    {
+      "id": 7,
+      "scientific_name": "Nilaparvata lugens",
+      "common_name": "Brown Planthopper",
+      "vernacular_name": "Bhoora Tela",
+      "order": "Hemiptera",
+      "biological_role": "HARMFUL_PEST",
+      "affected_crops": [
+        "rice"
+      ],
+      "etl": {
+        "threshold": 8.0,
+        "unit": "hoppers_per_hill",
+        "rule": "Treat when 5 to 10 hoppers per hill detected at stem base before hopper burn."
+      },
+      "chemical_remedy": {
+        "active_ingredient": "Pymetrozine 50% WDG",
+        "mode_of_action": "Chordotonal organ TRPV channel modulator (IRAC 9B)",
+        "acre_dose_ml": 120.0,
+        "water_liters_per_acre": 120.0,
+        "tanks_per_acre_20L": 6,
+        "dose_per_tank_ml": 20.0
+      },
+      "alternative_chemical": "Triflumezopyrim 10% SC (94 ml/acre)",
+      "biocontrol": "Conserve Lycosa pseudoannulata (Wolf Spider).",
+      "cultural": "Alternate wetting and drying (AWD) water management."
+    },
+    {
+      "id": 8,
+      "scientific_name": "Cnaphalocrocis medinalis",
+      "common_name": "Rice Leaf Folder",
+      "vernacular_name": "Patta Lapait Sundi",
+      "order": "Lepidoptera",
+      "biological_role": "HARMFUL_PEST",
+      "affected_crops": [
+        "rice"
+      ],
+      "etl": {
+        "threshold": 2.0,
+        "unit": "freshly_folded_leaves_per_hill",
+        "rule": "Treat if 1 to 2 freshly damaged folded leaves with live larvae per hill."
+      },
+      "chemical_remedy": {
+        "active_ingredient": "Cartap Hydrochloride 50% SP",
+        "mode_of_action": "Nicotinic acetylcholine receptor channel blocker (IRAC 14)",
+        "acre_dose_ml": 500.0,
+        "water_liters_per_acre": 100.0,
+        "tanks_per_acre_20L": 5,
+        "dose_per_tank_ml": 100.0
+      },
+      "alternative_chemical": "Chlorantraniliprole 18.5% SC (50 ml/acre)",
+      "biocontrol": "Preserve predatory rove beetles and damselflies.",
+      "cultural": "Pass thorny branches or coir rope across the canopy to dislodge larvae."
+    },
+    {
+      "id": 9,
+      "scientific_name": "Scirpophaga incertulas",
+      "common_name": "Yellow Stem Borer",
+      "vernacular_name": "Chawal ki Sundi / Zard Tana Borer",
+      "order": "Lepidoptera",
+      "biological_role": "HARMFUL_PEST",
+      "affected_crops": [
+        "rice"
+      ],
+      "etl": {
+        "threshold": 5.0,
+        "unit": "percent_dead_hearts_or_1_egg_mass_per_m2",
+        "rule": "Treat when 5% dead hearts at vegetative stage or 2% white ears at flowering."
+      },
+      "chemical_remedy": {
+        "active_ingredient": "Fipronil 5% SC",
+        "mode_of_action": "GABA-gated chloride channel antagonist (IRAC 2B)",
+        "acre_dose_ml": 400.0,
+        "water_liters_per_acre": 100.0,
+        "tanks_per_acre_20L": 5,
+        "dose_per_tank_ml": 80.0
+      },
+      "alternative_chemical": "Cartap Hydrochloride 4% G (9 kg/acre soil application)",
+      "biocontrol": "Install light traps; release Trichogramma japonicum.",
+      "cultural": "Cut seedlings at root level; clip leaf tips before transplanting."
+    },
+    {
+      "id": 10,
+      "scientific_name": "Spodoptera frugiperda",
+      "common_name": "Fall Armyworm",
+      "vernacular_name": "Fauji Sundi",
+      "order": "Lepidoptera",
+      "biological_role": "HARMFUL_PEST",
+      "affected_crops": [
+        "maize",
+        "sorghum",
+        "sugarcane"
+      ],
+      "etl": {
+        "threshold": 10.0,
+        "unit": "percent_infested_plants",
+        "rule": "Treat when 10% plants in whorl stage show shot-hole feeding windows and frass."
+      },
+      "chemical_remedy": {
+        "active_ingredient": "Chlorantraniliprole 18.5% SC",
+        "mode_of_action": "Ryanodine receptor modulator (IRAC 28)",
+        "acre_dose_ml": 60.0,
+        "water_liters_per_acre": 100.0,
+        "tanks_per_acre_20L": 5,
+        "dose_per_tank_ml": 12.0
+      },
+      "alternative_chemical": "Emamectin Benzoate 5% SG (100 g/acre)",
+      "biocontrol": "Apply dry sand/sawdust mixed with neem cake into leaf whorls.",
+      "cultural": "Intercrop maize with cowpea or desmodium."
+    },
+    {
+      "id": 11,
+      "scientific_name": "Chilo partellus",
+      "common_name": "Maize Stem Borer",
+      "vernacular_name": "Tana Bhedak",
+      "order": "Lepidoptera",
+      "biological_role": "HARMFUL_PEST",
+      "affected_crops": [
+        "maize",
+        "sorghum"
+      ],
+      "etl": {
+        "threshold": 10.0,
+        "unit": "percent_dead_hearts",
+        "rule": "Treat when 10% dead hearts or pinhole leaf perforations detected."
+      },
+      "chemical_remedy": {
+        "active_ingredient": "Carbofuran 3G (or Fipronil 0.3G)",
+        "mode_of_action": "Acetylcholinesterase inhibitor (IRAC 1A) / GABA blocker",
+        "acre_dose_ml": 8000.0,
+        "water_liters_per_acre": 0.0,
+        "tanks_per_acre_20L": 0,
+        "dose_per_tank_ml": 0.0
+      },
+      "alternative_chemical": "Chlorantraniliprole 18.5% SC directed into whorl",
+      "biocontrol": "Trichogramma chilonis inundative release.",
+      "cultural": "Uproot and burn stubbles after harvest."
+    },
+    {
+      "id": 12,
+      "scientific_name": "Aphis gossypii",
+      "common_name": "Cotton / Melon Aphid",
+      "vernacular_name": "Sabz Tela / Sust",
+      "order": "Hemiptera",
+      "biological_role": "HARMFUL_PEST",
+      "affected_crops": [
+        "cotton",
+        "cucurbits",
+        "citrus",
+        "wheat"
+      ],
+      "etl": {
+        "threshold": 15.0,
+        "unit": "percent_colony_leaf_area",
+        "rule": "Treat if aphid colony covers greater than 15% leaf surface or exceeds 20 aphids/leaf."
+      },
+      "chemical_remedy": {
+        "active_ingredient": "Flonicamid 50% WG",
+        "mode_of_action": "Selective chordotonal organ feeding blocker (IRAC 29)",
+        "acre_dose_ml": 60.0,
+        "water_liters_per_acre": 100.0,
+        "tanks_per_acre_20L": 5,
+        "dose_per_tank_ml": 12.0
+      },
+      "alternative_chemical": "Acetamiprid 20% SP (125 g/acre)",
+      "biocontrol": "Ladybird beetles (Coccinella septempunctata) consume 50-100 aphids daily.",
+      "cultural": "Install yellow sticky traps (10 per acre)."
+    },
+    {
+      "id": 13,
+      "scientific_name": "Diaphorina citri",
+      "common_name": "Asian Citrus Psyllid",
+      "vernacular_name": "Citrus Psylla",
+      "order": "Hemiptera",
+      "biological_role": "HARMFUL_PEST",
+      "affected_crops": [
+        "citrus"
+      ],
+      "etl": {
+        "threshold": 1.0,
+        "unit": "presence_of_nymphs_on_new_flush",
+        "rule": "Zero tolerance: treat immediately upon nymph detection (primary vector of deadly Citrus Greening / HLB disease)."
+      },
+      "chemical_remedy": {
+        "active_ingredient": "Imidacloprid 200 SL",
+        "mode_of_action": "Neonicotinoid nAChR agonist (IRAC 4A)",
+        "acre_dose_ml": 200.0,
+        "water_liters_per_acre": 200.0,
+        "tanks_per_acre_20L": 10,
+        "dose_per_tank_ml": 20.0
+      },
+      "alternative_chemical": "Spirotetramat 240 SC (150 ml/100L)",
+      "biocontrol": "Tamarixia radiata ectoparasitoid wasp conservation.",
+      "cultural": "Prune and destroy infected Murraya paniculata hosts nearby."
+    },
+    {
+      "id": 14,
+      "scientific_name": "Bactrocera dorsalis",
+      "common_name": "Oriental Fruit Fly",
+      "vernacular_name": "Phal Makhi",
+      "order": "Diptera",
+      "biological_role": "HARMFUL_PEST",
+      "affected_crops": [
+        "mango",
+        "guava",
+        "peach"
+      ],
+      "etl": {
+        "threshold": 5.0,
+        "unit": "flies_per_trap_per_week",
+        "rule": "Deploy male annihilation traps when 5 flies per trap caught weekly."
+      },
+      "chemical_remedy": {
+        "active_ingredient": "Methyl Eugenol Pheromone Traps + Spinosad Bait",
+        "mode_of_action": "Attract-and-kill bait matrix (IRAC 5)",
+        "acre_dose_ml": 50.0,
+        "water_liters_per_acre": 50.0,
+        "tanks_per_acre_20L": 2,
+        "dose_per_tank_ml": 25.0
+      },
+      "alternative_chemical": "Protein hydrolysate bait spray (100 ml bait + 10 ml Malathion in 10L)",
+      "biocontrol": "Release sterile insect technique (SIT) males.",
+      "cultural": "Collect and bury fallen fruits deep in soil (at least 60 cm)."
+    },
+    {
+      "id": 15,
+      "scientific_name": "Tuta absoluta",
+      "common_name": "Tomato Leafminer",
+      "vernacular_name": "Tamatar ki Sundi",
+      "order": "Lepidoptera",
+      "biological_role": "HARMFUL_PEST",
+      "affected_crops": [
+        "tomato",
+        "potato",
+        "eggplant"
+      ],
+      "etl": {
+        "threshold": 3.0,
+        "unit": "active_mines_per_leaf",
+        "rule": "Treat when 3 active leaf mines or 1 adult moth caught in delta trap per day."
+      },
+      "chemical_remedy": {
+        "active_ingredient": "Chlorantraniliprole 18.5% SC",
+        "mode_of_action": "Ryanodine receptor modulator (IRAC 28)",
+        "acre_dose_ml": 60.0,
+        "water_liters_per_acre": 100.0,
+        "tanks_per_acre_20L": 5,
+        "dose_per_tank_ml": 12.0
+      },
+      "alternative_chemical": "Abamectin 1.8% EC (300 ml/acre)",
+      "biocontrol": "Conserve Nesidiocoris tenuis predatory mirid bug.",
+      "cultural": "Install Qlure sex pheromone traps (16 traps per acre)."
+    },
+    {
+      "id": 16,
+      "scientific_name": "Schistocerca gregaria",
+      "common_name": "Desert Locust",
+      "vernacular_name": "Tiddi Dal",
+      "order": "Orthoptera",
+      "biological_role": "HARMFUL_PEST",
+      "affected_crops": [
+        "all"
+      ],
+      "etl": {
+        "threshold": 1.0,
+        "unit": "gregarious_band_sighting",
+        "rule": "EMERGENCY: Immediate barrier or target spraying on any swarming hopper bands."
+      },
+      "chemical_remedy": {
+        "active_ingredient": "Malathion 57% EC",
+        "mode_of_action": "Organophosphate acetylcholinesterase inhibitor (IRAC 1B)",
+        "acre_dose_ml": 500.0,
+        "water_liters_per_acre": 100.0,
+        "tanks_per_acre_20L": 5,
+        "dose_per_tank_ml": 100.0
+      },
+      "alternative_chemical": "Deltamethrin 2.8% EC (200 ml/acre)",
+      "biocontrol": "Metarhizium acridum fungal biopesticide (Green Muscle).",
+      "cultural": "Trench digging around fields to trap marching hoppers."
+    },
+    {
+      "id": 17,
+      "scientific_name": "Tetranychus urticae",
+      "common_name": "Two-Spotted Spider Mite",
+      "vernacular_name": "Laal Makri",
+      "order": "Acari",
+      "biological_role": "HARMFUL_PEST",
+      "affected_crops": [
+        "cotton",
+        "tomato",
+        "rose",
+        "cucurbits"
+      ],
+      "etl": {
+        "threshold": 10.0,
+        "unit": "mites_per_leaf",
+        "rule": "Treat when 10 mites per leaf or silken webbing with bronzing starts."
+      },
+      "chemical_remedy": {
+        "active_ingredient": "Spiromesifen 22.9% SC",
+        "mode_of_action": "Lipid synthesis inhibitor (IRAC 23)",
+        "acre_dose_ml": 200.0,
+        "water_liters_per_acre": 100.0,
+        "tanks_per_acre_20L": 5,
+        "dose_per_tank_ml": 40.0
+      },
+      "alternative_chemical": "Hexythiazox 5.45% EC (250 ml/acre)",
+      "biocontrol": "Release Phytoseiulus persimilis predatory mites.",
+      "cultural": "Avoid synthetic pyrethroid sprays which kill mite predators."
+    },
+    {
+      "id": 18,
+      "scientific_name": "Coccinella septempunctata",
+      "common_name": "Seven-Spotted Ladybird Beetle",
+      "vernacular_name": "Zard/Laal Bheeni (Farmer Friend)",
+      "order": "Coleoptera",
+      "biological_role": "BENEFICIAL_PREDATOR",
+      "affected_crops": [
+        "all"
+      ],
+      "etl": null,
+      "chemical_remedy": null,
+      "biocontrol": "Natural Apex Predator: One adult beetle eats up to 100 aphids per day.",
+      "cultural": "DO NOT SPRAY. Plant flowering border crops (mustard/coriander) to provide nectar.",
+      "special_farmer_notice": "CONGRATULATIONS: This insect is your ally! It controls whiteflies and aphids for free. Chemical spraying will harm this predator."
+    },
+    {
+      "id": 19,
+      "scientific_name": "Chrysoperla carnea",
+      "common_name": "Green Lacewing (Aphid Lion)",
+      "vernacular_name": "Sabz Bhungri (Predator)",
+      "order": "Neuroptera",
+      "biological_role": "BENEFICIAL_PREDATOR",
+      "affected_crops": [
+        "all"
+      ],
+      "etl": null,
+      "chemical_remedy": null,
+      "biocontrol": "Voracious Larval Predator: Attacks eggs, nymphs, and crawlers of all sucking pests.",
+      "cultural": "DO NOT SPRAY. Avoid broad-spectrum insecticides.",
+      "special_farmer_notice": "CONGRATULATIONS: Beneficial insect discovered. Larva feeds voraciously on pest eggs and sucking nymphs. Preserve with pride."
+    },
+    {
+      "id": 20,
+      "scientific_name": "PLANT_FOLIAGE_HEALTHY_CANOPY",
+      "common_name": "Healthy Crop Leaf Canopy",
+      "vernacular_name": "Sehatmand Patta",
+      "order": "Non-Insect",
+      "biological_role": "NEUTRAL_ORGANISM",
+      "affected_crops": [
+        "all"
+      ],
+      "etl": null,
+      "chemical_remedy": null,
+      "biocontrol": "Vigorous crop physiology maintains natural defenses.",
+      "cultural": "Maintain balanced N-P-K fertilizer and timely irrigation.",
+      "special_farmer_notice": "Clean, undamaged green foliage detected. No active pest threat present. No chemical intervention required."
+    },
+    {
+      "id": 21,
+      "scientific_name": "FOLIAR_DISEASE_AND_ABIOTIC_LESION",
+      "common_name": "Foliar Lesion / Necrotic Tissue",
+      "vernacular_name": "Pattay ka Daagh / Bimaari",
+      "order": "Pathology",
+      "biological_role": "PATHOGEN_ABIOTIC",
+      "affected_crops": [
+        "all"
+      ],
+      "etl": {
+        "threshold": 5.0,
+        "unit": "percent_leaf_area_necrotic",
+        "rule": "Inspect for bacterial blight, fungal leaf spot, or zinc/potash deficiency if lesion area expands."
+      },
+      "chemical_remedy": {
+        "active_ingredient": "Copper Oxychloride 50% WP + Difenoconazole 25% EC",
+        "mode_of_action": "Broad-spectrum multi-site bactericide/fungicide + sterol demethylation inhibitor",
+        "acre_dose_ml": 250.0,
+        "water_liters_per_acre": 100.0,
+        "tanks_per_acre_20L": 5,
+        "dose_per_tank_ml": 50.0
+      },
+      "alternative_chemical": "Mancozeb 75% WP (800 g/acre)",
+      "biocontrol": "Trichoderma viride bio-fungicide soil or foliar spray.",
+      "cultural": "Remove severely diseased lower leaves to prevent spore splashing.",
+      "special_farmer_notice": "Non-insect pathology detected. Avoid applying insecticides as they will not cure foliar fungal or bacterial lesions."
+    }
+  ]
+}

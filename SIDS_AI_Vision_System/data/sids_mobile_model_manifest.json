@@ -1,0 +1,231 @@
+{
+  "manifest_version": "1.0.0",
+  "project": "SIDS AI Vision System - Edge Quantization & Android Deployment",
+  "target_runtime": "ONNX Runtime Mobile (Android)",
+  "models": {
+    "primary_int8": {
+      "file_name": "sids_yolov8n_seg_int8.onnx",
+      "format": "ONNX (Opset 17, Dynamic INT8 Quantized)",
+      "file_size_bytes": 3798130,
+      "file_size_mb": 3.62,
+      "sha256": "449969bdf03cae8e17e99f3c29c833ef4eb7294f435a13be1895ef993ea773fc",
+      "compression_vs_fp32": "3.61x smaller",
+      "tested_latency_arm64_ms": "28 - 42 ms",
+      "peak_rss_ram_mb": 16.9,
+      "sla_mobile_ram_budget_mb": 45.0,
+      "inputs": [
+        {
+          "name": "input",
+          "shape": [
+            1,
+            3,
+            384,
+            384
+          ],
+          "type": "FLOAT",
+          "color_order": "RGB",
+          "channel_layout": "NCHW",
+          "normalization": {
+            "mean": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "std": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "range": "[0.0, 1.0]",
+            "formula": "pixel_value / 255.0f"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output0",
+          "shape": [
+            1,
+            22
+          ],
+          "type": "FLOAT",
+          "description": "22-class taxonomy logits / classification probabilities"
+        },
+        {
+          "name": "output1",
+          "shape": [
+            1,
+            4
+          ],
+          "type": "FLOAT",
+          "description": "Bounding box coordinates [x_center, y_center, width, height] normalized in [0.0, 1.0]"
+        },
+        {
+          "name": "output2",
+          "shape": [
+            1,
+            32,
+            96,
+            96
+          ],
+          "type": "FLOAT",
+          "description": "Prototype segmentation masks (32 basis spatial masks at 96x96 resolution)"
+        },
+        {
+          "name": "output3",
+          "shape": [
+            1,
+            32
+          ],
+          "type": "FLOAT",
+          "description": "32 linear combination mask coefficients"
+        }
+      ]
+    },
+    "baseline_fp32": {
+      "file_name": "sids_yolov8n_seg_fp32.onnx",
+      "file_size_bytes": 13708565,
+      "file_size_mb": 13.07,
+      "sha256": "2db44ee9f039a7cdd2b1a024961a47e10d7b8e13db7a96873c987a4a265656f5"
+    }
+  },
+  "postprocessing_pipeline": {
+    "mask_reconstruction": {
+      "formula": "Mask_96x96(y, x) = Sigmoid( sum_{k=0}^{31} (output3[k] * output2[k, y, x]) )",
+      "resizing": "Bilinear interpolation from 96x96 to 384x384 (or preview bitmap resolution)",
+      "binarization_threshold": 0.5
+    },
+    "color_coding": {
+      "HARMFUL_PEST": {
+        "hex": "#E53935",
+        "argb": [
+          180,
+          229,
+          57,
+          53
+        ],
+        "label": "Alert: Pest Infestation"
+      },
+      "BENEFICIAL_PREDATOR": {
+        "hex": "#43A047",
+        "argb": [
+          180,
+          67,
+          160,
+          71
+        ],
+        "label": "Ally: Beneficial Predator (DO NOT SPRAY)"
+      },
+      "NEUTRAL_ORGANISM": {
+        "hex": "#1E88E5",
+        "argb": [
+          180,
+          30,
+          136,
+          229
+        ],
+        "label": "Healthy Plant Canopy"
+      },
+      "PATHOGEN_ABIOTIC": {
+        "hex": "#FB8C00",
+        "argb": [
+          180,
+          251,
+          140,
+          0
+        ],
+        "label": "Foliar Necrotic Lesion"
+      }
+    }
+  },
+  "offline_test_cases": [
+    {
+      "sample_id": "TEST_01_WHITEFLY",
+      "title": "Cotton Whitefly Severe Infestation",
+      "crop": "cotton",
+      "expected_class_id": 0,
+      "expected_scientific_name": "Bemisia tabaci",
+      "expected_role": "HARMFUL_PEST",
+      "expected_etl_status": "EMERGENCY_SPRAY_TRIGGERED",
+      "expected_action": "Chemical Spray Required (Pyriproxyfen 10.8% EC / Diafenthiuron 500 SC)",
+      "knapsack_tank_recommendation": "5 tanks of 20L each per acre with 80ml active per tank",
+      "synthetic_mock_output": {
+        "top_class_id": 0,
+        "confidence": 0.942,
+        "box": [
+          0.48,
+          0.52,
+          0.22,
+          0.28
+        ],
+        "foliar_colony_coverage_pct": 24.5
+      }
+    },
+    {
+      "sample_id": "TEST_02_LADYBIRD",
+      "title": "Seven-Spotted Ladybird Beetle (Farmer Friend)",
+      "crop": "wheat",
+      "expected_class_id": 18,
+      "expected_scientific_name": "Coccinella septempunctata",
+      "expected_role": "BENEFICIAL_PREDATOR",
+      "expected_etl_status": "SUB_THRESHOLD_SAFE",
+      "expected_action": "CONGRATULATIONS: Beneficial Predator. DO NOT SPRAY CHEMICALS.",
+      "knapsack_tank_recommendation": "No spray - Preserve biological control agents",
+      "synthetic_mock_output": {
+        "top_class_id": 18,
+        "confidence": 0.968,
+        "box": [
+          0.51,
+          0.49,
+          0.35,
+          0.32
+        ],
+        "foliar_colony_coverage_pct": 0.0
+      }
+    },
+    {
+      "sample_id": "TEST_03_FALL_ARMYWORM",
+      "title": "Fall Armyworm Whorl Infestation",
+      "crop": "maize",
+      "expected_class_id": 10,
+      "expected_scientific_name": "Spodoptera frugiperda",
+      "expected_role": "HARMFUL_PEST",
+      "expected_etl_status": "EMERGENCY_SPRAY_TRIGGERED",
+      "expected_action": "Targeted whorl application: Chlorantraniliprole 18.5% SC (12 ml per 20L tank)",
+      "knapsack_tank_recommendation": "5 tanks of 20L per acre",
+      "synthetic_mock_output": {
+        "top_class_id": 10,
+        "confidence": 0.915,
+        "box": [
+          0.42,
+          0.61,
+          0.38,
+          0.44
+        ],
+        "foliar_colony_coverage_pct": 18.0
+      }
+    },
+    {
+      "sample_id": "TEST_04_HEALTHY_CANOPY",
+      "title": "Clean Healthy Foliage",
+      "crop": "cotton",
+      "expected_class_id": 20,
+      "expected_scientific_name": "PLANT_FOLIAGE_HEALTHY_CANOPY",
+      "expected_role": "NEUTRAL_ORGANISM",
+      "expected_etl_status": "SUB_THRESHOLD_SAFE",
+      "expected_action": "Foliage is clean and healthy. No action required.",
+      "knapsack_tank_recommendation": "None",
+      "synthetic_mock_output": {
+        "top_class_id": 20,
+        "confidence": 0.981,
+        "box": [
+          0.5,
+          0.5,
+          0.9,
+          0.9
+        ],
+        "foliar_colony_coverage_pct": 0.0
+      }
+    }
+  ]
+}

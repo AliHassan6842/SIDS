@@ -1,0 +1,119 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SIDSScanResultEnglishV1",
+  "description": "Standardized canonical schema for agricultural insect scan diagnostics in SIDS AI Vision System",
+  "type": "object",
+  "required": [
+    "scan_id",
+    "timestamp",
+    "crop",
+    "regime",
+    "primary_organism",
+    "confidence",
+    "foliar_severity",
+    "economic_threshold",
+    "advisory",
+    "audio_alert"
+  ],
+  "properties": {
+    "scan_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique identifier for the scan record"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of inference"
+    },
+    "crop": {
+      "type": "string",
+      "description": "Target crop name (e.g. cotton, wheat, rice, sugarcane, citrus, maize)"
+    },
+    "regime": {
+      "type": "string",
+      "enum": [
+        "DISPERSED_MACRO",
+        "DENSE_MICRO_SWARM",
+        "NON_CROP_OUT_OF_DISTRIBUTION",
+        "DEGENERATE_BLURRY_IMAGE"
+      ],
+      "description": "Inference routing pipeline dispatched"
+    },
+    "primary_organism": {
+      "type": "object",
+      "required": ["scientific_name", "common_name", "order", "biological_role"],
+      "properties": {
+        "scientific_name": { "type": "string" },
+        "common_name": { "type": "string" },
+        "vernacular_name": { "type": "string" },
+        "order": { "type": "string" },
+        "biological_role": {
+          "type": "string",
+          "enum": ["HARMFUL_PEST", "BENEFICIAL_PREDATOR", "NEUTRAL_ORGANISM"]
+        }
+      }
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Model confidence score"
+    },
+    "detected_count": {
+      "type": "number",
+      "description": "Estimated individual count or density integral sum"
+    },
+    "foliar_severity": {
+      "type": "object",
+      "required": ["colony_area_percentage", "leaf_area_pixels", "colony_area_pixels", "chlorosis_damage_percentage"],
+      "properties": {
+        "colony_area_percentage": { "type": "number", "minimum": 0.0, "maximum": 100.0 },
+        "leaf_area_pixels": { "type": "integer" },
+        "colony_area_pixels": { "type": "integer" },
+        "chlorosis_damage_percentage": { "type": "number", "minimum": 0.0, "maximum": 100.0 }
+      }
+    },
+    "economic_threshold": {
+      "type": "object",
+      "required": ["etl_status", "base_threshold", "dynamic_threshold", "beneficial_predators_offset"],
+      "properties": {
+        "etl_status": {
+          "type": "string",
+          "enum": ["SUB_THRESHOLD_SAFE", "MONITOR_SCOUTING_ALERT", "EMERGENCY_SPRAY_TRIGGERED"]
+        },
+        "base_threshold": { "type": "number" },
+        "dynamic_threshold": { "type": "number" },
+        "beneficial_predators_offset": { "type": "number" }
+      }
+    },
+    "advisory": {
+      "type": "object",
+      "required": ["action_required", "generic_active_ingredient", "mode_of_action", "knapsack_recipe"],
+      "properties": {
+        "action_required": { "type": "boolean" },
+        "generic_active_ingredient": { "type": ["string", "null"] },
+        "mode_of_action": { "type": ["string", "null"] },
+        "knapsack_recipe": {
+          "type": ["object", "null"],
+          "properties": {
+            "total_water_liters": { "type": "number" },
+            "tanks_required": { "type": "integer" },
+            "dose_per_tank_ml_or_g": { "type": "number" },
+            "instructions": { "type": "string" }
+          }
+        },
+        "cultural_biocontrol_alternative": { "type": ["string", "null"] }
+      }
+    },
+    "audio_alert": {
+      "type": "object",
+      "required": ["spoken_english_text", "audio_cache_filename", "duration_seconds"],
+      "properties": {
+        "spoken_english_text": { "type": "string" },
+        "audio_cache_filename": { "type": "string" },
+        "duration_seconds": { "type": "number" }
+      }
+    }
+  }
+}

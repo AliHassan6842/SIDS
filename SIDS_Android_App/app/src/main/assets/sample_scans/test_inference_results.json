@@ -1,0 +1,90 @@
+[
+  {
+    "image_file": "sample_01_whitefly.jpg",
+    "crop": "cotton",
+    "predicted_class_id": 21,
+    "scientific_name": "FOLIAR_DISEASE_AND_ABIOTIC_LESION",
+    "common_name": "Foliar Lesion / Necrotic Tissue",
+    "vernacular_name": "Pattay ka Daagh / Bimaari",
+    "order": "Pathology",
+    "biological_role": "PATHOGEN_ABIOTIC",
+    "confidence": 0.0792,
+    "normalized_bounding_box": [
+      189.3321,
+      188.8669,
+      79.1005,
+      101.5275
+    ],
+    "foliar_coverage_percentage": 5.04,
+    "etl_status": "SUB_THRESHOLD_SAFE",
+    "recommended_action": "Copper Oxychloride 50% WP + Difenoconazole 25% EC",
+    "knapsack_tanks_per_acre": 5,
+    "dose_per_20L_tank": 50.0
+  },
+  {
+    "image_file": "sample_02_ladybird.jpg",
+    "crop": "wheat",
+    "predicted_class_id": 6,
+    "scientific_name": "Spodoptera litura",
+    "common_name": "Cotton / Tobacco Leafworm",
+    "vernacular_name": "Litter Sundi",
+    "order": "Lepidoptera",
+    "biological_role": "HARMFUL_PEST",
+    "confidence": 0.0709,
+    "normalized_bounding_box": [
+      191.0298,
+      191.1205,
+      92.0319,
+      103.0698
+    ],
+    "foliar_coverage_percentage": 4.85,
+    "etl_status": "EMERGENCY_SPRAY_TRIGGERED",
+    "recommended_action": "Flubendiamide 480 SC",
+    "knapsack_tanks_per_acre": 5,
+    "dose_per_20L_tank": 10.0
+  },
+  {
+    "image_file": "sample_03_fall_armyworm.jpg",
+    "crop": "maize",
+    "predicted_class_id": 20,
+    "scientific_name": "PLANT_FOLIAGE_HEALTHY_CANOPY",
+    "common_name": "Healthy Crop Leaf Canopy",
+    "vernacular_name": "Sehatmand Patta",
+    "order": "Non-Insect",
+    "biological_role": "NEUTRAL_ORGANISM",
+    "confidence": 0.0822,
+    "normalized_bounding_box": [
+      190.9558,
+      191.1627,
+      96.4119,
+      90.1439
+    ],
+    "foliar_coverage_percentage": 2.79,
+    "etl_status": "SUB_THRESHOLD_SAFE",
+    "recommended_action": "Clean, undamaged green foliage detected. No active pest threat present. No chemical intervention required.",
+    "knapsack_tanks_per_acre": 0,
+    "dose_per_20L_tank": 0.0
+  },
+  {
+    "image_file": "sample_04_healthy_leaf.jpg",
+    "crop": "cotton",
+    "predicted_class_id": 20,
+    "scientific_name": "PLANT_FOLIAGE_HEALTHY_CANOPY",
+    "common_name": "Healthy Crop Leaf Canopy",
+    "vernacular_name": "Sehatmand Patta",
+    "order": "Non-Insect",
+    "biological_role": "NEUTRAL_ORGANISM",
+    "confidence": 0.0661,
+    "normalized_bounding_box": [
+      191.9205,
+      189.9336,
+      101.6911,
+      102.6904
+    ],
+    "foliar_coverage_percentage": 25.02,
+    "etl_status": "SUB_THRESHOLD_SAFE",
+    "recommended_action": "Clean, undamaged green foliage detected. No active pest threat present. No chemical intervention required.",
+    "knapsack_tanks_per_acre": 0,
+    "dose_per_20L_tank": 0.0
+  }
+]

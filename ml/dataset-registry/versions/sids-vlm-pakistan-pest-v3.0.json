@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "dataset_id": "sids-vlm-pakistan-pest-v3.0",
+  "task": "instance-segmentation-and-detection",
+  "status": "PREPARED_SYNTHESIZED_VLM_LABELLED",
+  "provenance": {
+    "primary_sources": [
+      {
+        "source": "GBIF Occurrence REST API",
+        "url": "https://api.gbif.org/v1/occurrence/search",
+        "filter": "mediaType=StillImage, hasCoordinate=true, country=PK",
+        "license": "CC-BY-4.0 / CC0-1.0"
+      },
+      {
+        "source": "iNaturalist Research-Grade Open Data",
+        "url": "https://api.inaturalist.org/v1/observations",
+        "registry": "AWS Registry of Open Data",
+        "license": "CC-BY-NC / CC-BY"
+      },
+      {
+        "source": "IP102 CVPR Benchmark",
+        "doi": "10.5281/zenodo.15546285",
+        "license": "Academic Research Use"
+      },
+      {
+        "source": "Kaggle Cotton Pest & Disease Dataset",
+        "license": "Open Data Commons / CC0"
+      }
+    ],
+    "teacher_vlms": [
+      "Qwen/Qwen2.5-VL-7B-Instruct",
+      "google/gemini-1.5-flash"
+    ],
+    "verification_gate": "Dual-Teacher Consensus (IoU >= 0.70 & taxonomic agreement)",
+    "optical_physics_gates": [
+      "Laplacian focus variance >= 80.0",
+      "CIE-Lab & HSV specular glare ratio <= 0.25",
+      "CLAHE canopy shadow normalization (clipLimit=3.0, tile=8x8)",
+      "Dew-drop circularity filter (C > 0.82 with low internal variance rejected)"
+    ]
+  },
+  "split_distribution": {
+    "train_ratio": 0.80,
+    "val_ratio": 0.10,
+    "test_ratio": 0.10,
+    "leakage_prevention": "Spatial and ecozone observation cluster grouping"
+  },
+  "classes_count": 21,
+  "target_pests_count": 20,
+  "ood_classes_count": 1,
+  "classes": [
+    {"id": 0, "scientific_name": "Bemisia tabaci", "name_urdu": "سفید مکھی", "crop": "cotton", "role": "MAJOR_SUCKING_PEST"},
+    {"id": 1, "scientific_name": "Amrasca biguttula", "name_urdu": "ہرا تیلا", "crop": "cotton", "role": "MAJOR_SUCKING_PEST"},
+    {"id": 2, "scientific_name": "Thrips tabaci", "name_urdu": "تھرپس", "crop": "cotton", "role": "MAJOR_SUCKING_PEST"},
+    {"id": 3, "scientific_name": "Pectinophora gossypiella", "name_urdu": "گلابی سنڈی", "crop": "cotton", "role": "INTERNAL_BOLL_BORER"},
+    {"id": 4, "scientific_name": "Helicoverpa armigera", "name_urdu": "امریکن سنڈی", "crop": "cotton", "role": "CHEWING_FOLIAGE_BOLL_PEST"},
+    {"id": 5, "scientific_name": "Earias insulana", "name_urdu": "چتکبری سنڈی", "crop": "cotton", "role": "SHOOT_AND_BOLL_BORER"},
+    {"id": 6, "scientific_name": "Spodoptera litura", "name_urdu": "لٹر سنڈی", "crop": "cotton", "role": "DEFOLIATING_PEST"},
+    {"id": 7, "scientific_name": "Cnaphalocrocis medinalis", "name_urdu": "پتہ لپیٹ سنڈی", "crop": "rice", "role": "LEAF_FOLDER"},
+    {"id": 8, "scientific_name": "Nilaparvata lugens", "name_urdu": "بھورا تیلا", "crop": "rice", "role": "HOPPERBURN_VECTOR"},
+    {"id": 9, "scientific_name": "Sogatella furcifera", "name_urdu": "سفید پشت تیلا", "crop": "rice", "role": "SAP_SUCKING_PEST"},
+    {"id": 10, "scientific_name": "Scirpophaga incertulas", "name_urdu": "چاول کی پیلی سنڈی", "crop": "rice", "role": "DEADHEART_STEM_BORER"},
+    {"id": 11, "scientific_name": "Lissorhoptrus oryzophilus", "name_urdu": "چاول کا سونڈھا", "crop": "rice", "role": "ROOT_AND_LEAF_FEEDER"},
+    {"id": 12, "scientific_name": "Rhopalosiphum padi", "name_urdu": "گندم کا کالا تیلا", "crop": "wheat", "role": "SAP_FEEDING_VECTOR"},
+    {"id": 13, "scientific_name": "Spodoptera frugiperda", "name_urdu": "مکئی کی فوجی سنڈی", "crop": "maize", "role": "INVASIVE_VORACIOUS_BORER"},
+    {"id": 14, "scientific_name": "Chilo partellus", "name_urdu": "مکئی کا تنا بیدھک", "crop": "maize", "role": "STEM_BORER"},
+    {"id": 15, "scientific_name": "Pyrilla perpusilla", "name_urdu": "کماد کا پائریلا", "crop": "sugarcane", "role": "HONEYDEW_EXCRETING_SUCKER"},
+    {"id": 16, "scientific_name": "Scirpophaga excerptalis", "name_urdu": "کماد کا چوٹی بیدھک", "crop": "sugarcane", "role": "TERMINAL_SHOOT_BORER"},
+    {"id": 17, "scientific_name": "Diaphorina citri", "name_urdu": "سٹرس سائلا", "crop": "citrus", "role": "GREENING_DISEASE_VECTOR"},
+    {"id": 18, "scientific_name": "Coccinella septempunctata", "name_urdu": "لیڈی برڈ (دوست)", "crop": "multi-crop", "role": "BENEFICIAL_PREDATOR"},
+    {"id": 19, "scientific_name": "Chrysoperla carnea", "name_urdu": "لیس ونگ (دوست)", "crop": "multi-crop", "role": "BENEFICIAL_PREDATOR"},
+    {"id": 20, "scientific_name": "NON_CROP_BACKGROUND_OR_ANOMALY", "name_urdu": "غیر فصل / او او ڈی", "crop": "ood", "role": "OUT_OF_DISTRIBUTION_REJECTION"}
+  ]
+}

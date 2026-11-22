@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "FarmerKhataLedgerEnglishV1",
+  "description": "Digital credit (udhaar) and cash expense ledger for farmers in SIDS",
+  "type": "object",
+  "required": [
+    "entry_id",
+    "timestamp",
+    "crop_season",
+    "dealer_name",
+    "transaction_type",
+    "item_category",
+    "item_name",
+    "amount_pkr",
+    "due_date",
+    "payment_status"
+  ],
+  "properties": {
+    "entry_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "crop_season": {
+      "type": "string",
+      "description": "E.g. Kharif 2026, Rabi 2026-2027"
+    },
+    "dealer_name": {
+      "type": "string",
+      "description": "Name of agricultural store or dealer"
+    },
+    "transaction_type": {
+      "type": "string",
+      "enum": ["CASH_PURCHASE", "CREDIT_UDHAAR"]
+    },
+    "item_category": {
+      "type": "string",
+      "enum": ["PESTICIDE_INSECTICIDE", "FERTILIZER", "SEED", "EQUIPMENT_REPAIR", "FUEL", "LABOR"]
+    },
+    "item_name": {
+      "type": "string",
+      "description": "Commercial product or generic formula name"
+    },
+    "quantity": {
+      "type": "string"
+    },
+    "amount_pkr": {
+      "type": "number",
+      "minimum": 0.0,
+      "description": "Transaction amount in Pakistani Rupees"
+    },
+    "due_date": {
+      "type": ["string", "null"],
+      "format": "date",
+      "description": "Repayment deadline for credit / udhaar"
+    },
+    "payment_status": {
+      "type": "string",
+      "enum": ["PAID_SETTLED", "PENDING_CREDIT", "PARTIALLY_SETTLED"]
+    },
+    "receipt_image_path": {
+      "type": ["string", "null"],
+      "description": "Attached photograph of paper receipt"
+    },
+    "notes": {
+      "type": ["string", "null"]
+    }
+  }
+}
