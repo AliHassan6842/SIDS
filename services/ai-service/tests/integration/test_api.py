@@ -26,6 +26,10 @@ def test_health() -> None:
 
 def test_ready_requires_primary_and_small_subject_models() -> None:
     with TestClient(app) as client:
+        client.app.state.detector = getattr(client.app.state, "detector", None) or SimpleNamespace()
+        client.app.state.small_subject_detector = (
+            getattr(client.app.state, "small_subject_detector", None) or SimpleNamespace()
+        )
         assert client.get("/ready").status_code == 200
         client.app.state.small_subject_detector = None
         response = client.get("/ready")

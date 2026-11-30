@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import numpy as np
 
@@ -176,7 +176,7 @@ class GeneralInsectClassifier:
 class MultiCropClassifier:
     """Ultralytics YOLO classification runtime for multi-crop pests and foliar diseases."""
 
-    _NON_PEST_SLUGS = {"healthy-foliage", "unknown-insect", "unknown"}
+    _NON_PEST_SLUGS: ClassVar[frozenset[str]] = frozenset({"healthy-foliage", "unknown-insect", "unknown"})
 
     def __init__(self, manifest: ModelManifest) -> None:
         from ultralytics import YOLO

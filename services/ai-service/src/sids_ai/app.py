@@ -51,7 +51,7 @@ async def lifespan(app: FastAPI):
         app.state.detector = PestDetector(manifest)
         await _warm_detector(app.state.detector, manifest)
         logger.info("approved_model_loaded model_id=%s version=%s", manifest.model_id, manifest.version)
-    except (ModelUnavailable, Exception) as exc:
+    except (ModelUnavailable, OSError, RuntimeError, ValueError) as exc:
         app.state.manifest = None
         app.state.detector = None
         logger.warning("approved_model_unavailable reason=%s", str(exc))
@@ -65,7 +65,7 @@ async def lifespan(app: FastAPI):
             small_subject_manifest.model_id,
             small_subject_manifest.version,
         )
-    except (ModelUnavailable, Exception) as exc:
+    except (ModelUnavailable, OSError, RuntimeError, ValueError) as exc:
         app.state.small_subject_manifest = None
         app.state.small_subject_detector = None
         logger.warning("small_subject_model_unavailable reason=%s", str(exc))
@@ -79,7 +79,7 @@ async def lifespan(app: FastAPI):
         else:
             app.state.general_insect_manifest = None
             app.state.general_insect_detector = None
-    except (ModelUnavailable, Exception) as exc:
+    except (ModelUnavailable, OSError, RuntimeError, ValueError) as exc:
         app.state.general_insect_manifest = None
         app.state.general_insect_detector = None
         logger.warning("general_insect_model_unavailable reason=%s", str(exc))
@@ -93,7 +93,7 @@ async def lifespan(app: FastAPI):
         else:
             app.state.multicrop_manifest = None
             app.state.multicrop_classifier = None
-    except (ModelUnavailable, Exception) as exc:
+    except (ModelUnavailable, OSError, RuntimeError, ValueError) as exc:
         app.state.multicrop_manifest = None
         app.state.multicrop_classifier = None
         logger.warning("multicrop_classifier_unavailable reason=%s", str(exc))
@@ -311,8 +311,8 @@ async def identify(
             version=manifest.version,
             datasetVersion=manifest.dataset_version,
         )
-    mc_manifest: ModelManifest | None = getattr(request.app.state, "multicrop_manifest", None)
-    mc_classifier: MultiCropClassifier | None = getattr(request.app.state, "multicrop_classifier", None)
+    mc_manifest = getattr(request.app.state, "multicrop_manifest", None)
+    mc_classifier = getattr(request.app.state, "multicrop_classifier", None)
     if detector is None and mc_classifier is None:
         return IdentifyResponse(
             status=IdentificationStatus.UNKNOWN,

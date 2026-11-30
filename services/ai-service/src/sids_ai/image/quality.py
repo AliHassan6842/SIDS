@@ -1,5 +1,7 @@
 from dataclasses import dataclass
+from typing import Any
 
+cv2: Any
 try:
     import cv2
 except ImportError:
@@ -31,8 +33,8 @@ class QualityAssessment:
 def _extract_center_roi(gray: np.ndarray, width_ratio: float, height_ratio: float) -> np.ndarray:
     """Return the centered ROI slice used to focus quality checks on the subject area."""
     height, width = gray.shape[:2]
-    roi_width = max(1, min(width, int(round(width * width_ratio))))
-    roi_height = max(1, min(height, int(round(height * height_ratio))))
+    roi_width = max(1, min(width, round(width * width_ratio)))
+    roi_height = max(1, min(height, round(height * height_ratio)))
     roi_x = (width - roi_width) // 2
     roi_y = (height - roi_height) // 2
     return gray[roi_y : roi_y + roi_height, roi_x : roi_x + roi_width]
@@ -49,7 +51,7 @@ def compute_quality_metrics(rgb: np.ndarray, settings: Settings) -> QualityMetri
     else:
         gray = np.dot(rgb[..., :3], [0.2989, 0.5870, 0.1140]).astype(np.float64)
         roi_gray = _extract_center_roi(gray, settings.roi_width_ratio, settings.roi_height_ratio)
-        from scipy.ndimage import laplace
+        from scipy.ndimage import laplace  # type: ignore[import-untyped]
 
         roi_blur_variance = float(laplace(roi_gray).var())
         if min(roi_gray.shape[:2]) < 2:

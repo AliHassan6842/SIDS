@@ -10,6 +10,47 @@ services:
       - "${DATABASE_PORT:-5432}:5432"
     volumes:
       - sids_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-sids_user} -d $${POSTGRES_DB:-sids}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  ai-service:
+    build:
+      context: ../services/ai-service
+      dockerfile: Dockerfile
+    environment:
+      AI_SERVICE_ENVIRONMENT: ${SIDS_ENV:-development}
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-replace-with-at-least-24-random-characters}
+      AI_SERVICE_MAX_UPLOAD_BYTES: ${AI_SERVICE_MAX_UPLOAD_BYTES:-8388608}
+      AI_SERVICE_MAX_IMAGE_PIXELS: ${AI_SERVICE_MAX_IMAGE_PIXELS:-20000000}
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  core-api:
+    build:
+      context: ../services/core-api
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_HOST: db
+      DATABASE_PORT: 5432
+      DATABASE_NAME: ${DATABASE_NAME:-sids}
+      DATABASE_USER: ${DATABASE_USER:-sids_user}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-sids_password}
+      AI_SERVICE_URL: http://ai-service:8000
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-replace-with-at-least-24-random-characters}
+      AUTH_ISSUER: ${AUTH_ISSUER:-sids-core-api}
+      AUTH_AUDIENCE: ${AUTH_AUDIENCE:-sids-web}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-replace-with-at-least-32-random-characters}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:5173}
+    ports:
+      - "${CORE_API_PORT:-8080}:8080"
     restart: unless-stopped
 
 volumes:

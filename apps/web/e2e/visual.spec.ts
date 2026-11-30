@@ -105,7 +105,7 @@ test.describe("Pixel 5 workflow visual baselines", () => {
     await page.goto("/pests");
     await expect(page.getByRole("heading", { name: "Insect library" })).toBeVisible();
     await expect(page.getByText("Rice leaf roller")).toBeVisible();
-    await expectActiveNavigation(page, 2, "Pests");
+    await expectActiveNavigation(page, 3, "Pests");
     await expect(page).toHaveScreenshot("pest-library.png");
   });
 
@@ -114,7 +114,7 @@ test.describe("Pixel 5 workflow visual baselines", () => {
     await page.goto("/history");
     await expect(page.getByRole("heading", { name: "Scan history" })).toBeVisible();
     await expect(page.getByText("Unsupported or uncertain insect")).toBeVisible();
-    await expectActiveNavigation(page, 3, "History");
+    await expectActiveNavigation(page, 4, "History");
     await expect(page).toHaveScreenshot("history.png");
   });
 });
