@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-28",
+  "dataset_version": "sids-general-insect-classification-v2.0",
+  "status": "PREPARED_OPEN_SET_CANDIDATE_NOT_TRAINED_NOT_PROMOTED",
+  "supported_coarse_labels": [
+    "beetle",
+    "grasshopper",
+    "mosquito"
+  ],
+  "internal_training_only_label": "unknown-insect",
+  "crop_category_metadata": {
+    "beetle": {
+      "taxon_name": "Coleoptera",
+      "likely_affected_crop_categories": [
+        "rice",
+        "corn",
+        "beet",
+        "cotton",
+        "vegetables"
+      ],
+      "crop_relevance": "MIXED_CROP_PEST_AND_BENEFICIAL"
+    },
+    "grasshopper": {
+      "taxon_name": "Caelifera",
+      "likely_affected_crop_categories": [
+        "rice",
+        "corn",
+        "wheat",
+        "cotton",
+        "pasture"
+      ],
+      "crop_relevance": "FOLIAGE_DEFOLIATOR"
+    },
+    "mosquito": {
+      "taxon_name": "Culicidae",
+      "likely_affected_crop_categories": [],
+      "crop_relevance": "NON_CROP_PUBLIC_HEALTH_VECTOR"
+    }
+  },
+  "known_counts": {
+    "beetle": {
+      "train": 89,
+      "val": 21,
+      "test": 30
+    },
+    "grasshopper": {
+      "train": 91,
+      "val": 21,
+      "test": 28
+    },
+    "mosquito": {
+      "train": 90,
+      "val": 21,
+      "test": 29
+    }
+  },
+  "unknown_partition_by_disjoint_taxon": {
+    "train": [
+      "odonata"
+    ],
+    "calibration": [
+      "mantodea"
+    ],
+    "test": [
+      "hemiptera"
+    ]
+  },
+  "unknown_counts": {
+    "train": {
+      "odonata": 47
+    },
+    "calibration": {
+      "mantodea": 40
+    },
+    "test": {
+      "hemiptera": 24
+    }
+  },
+  "ambiguous_known_components_removed": 0,
+  "ood_known_leakage_removed": 69,
+  "invalid_images": {},
+  "split_controls": [
+    "one photo per observation",
+    "photographer_id component cannot cross split",
+    "exact sha256 cannot cross split",
+    "dHash<=2 component cannot cross split"
+  ]
+}

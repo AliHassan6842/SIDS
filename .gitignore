@@ -104,3 +104,7 @@ AGENTS.md
 generate_ai_scaffold.py
 implement_real_code.py
 scratch/
+
+# Local release bundles and APKs
+*.zip
+*.apk

@@ -45,6 +45,12 @@ export function ResultPage() {
   const shownPest = pest ?? scan.pest;
   const guidance = shownPest.guidance;
   const generalGuidance = shownPest.generalGuidance;
+  const likelyAffectedCrops = Array.from(
+    new Set([
+      ...shownPest.affectedCrops.map((crop) => crop.name),
+      ...(shownPest.affectedCropCategories ?? []),
+    ]),
+  );
   return (
     <div className="result-page">
       <PageHeader title="Identification result" back />
@@ -54,6 +60,14 @@ export function ResultPage() {
         <span className="confidence">Confidence {formatConfidence(scan.confidence)}</span>
       </section>
       <ResultImage scan={scan} />
+      {likelyAffectedCrops.length ? (
+        <section className="affected-crops" aria-labelledby={`affected-crops-${shownPest.id}`}>
+          <h2 id={`affected-crops-${shownPest.id}`}>Likely affected crops</h2>
+          <div className="affected-crops__chips">
+            {likelyAffectedCrops.map((cropLabel) => <span key={cropLabel} className="crop-chip">{cropLabel}</span>)}
+          </div>
+        </section>
+      ) : null}
       <div className="guidance-list">
         {shownPest.description ? <GuidanceItem title="What it is" content={shownPest.description} /> : null}
         {shownPest.kind === "CROP_PEST" && guidance?.damageDescription ? <GuidanceItem title="Possible crop damage" content={guidance.damageDescription} /> : null}

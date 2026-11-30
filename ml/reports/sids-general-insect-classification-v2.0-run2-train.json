@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "status": "OPEN_SET_CANDIDATE_NOT_TESTED_NOT_PROMOTED",
+  "dataset_version": "sids-general-insect-classification-v2.0",
+  "classes": [
+    "beetle",
+    "grasshopper",
+    "mosquito",
+    "unknown-insect"
+  ],
+  "internal_unknown_index": 3,
+  "crop_category_metadata": {
+    "beetle": {
+      "taxon_name": "Coleoptera",
+      "likely_affected_crop_categories": [
+        "rice",
+        "corn",
+        "beet",
+        "cotton",
+        "vegetables"
+      ],
+      "crop_relevance": "MIXED_CROP_PEST_AND_BENEFICIAL"
+    },
+    "grasshopper": {
+      "taxon_name": "Caelifera",
+      "likely_affected_crop_categories": [
+        "rice",
+        "corn",
+        "wheat",
+        "cotton",
+        "pasture"
+      ],
+      "crop_relevance": "FOLIAGE_DEFOLIATOR"
+    },
+    "mosquito": {
+      "taxon_name": "Culicidae",
+      "likely_affected_crop_categories": [],
+      "crop_relevance": "NON_CROP_PUBLIC_HEALTH_VECTOR"
+    }
+  },
+  "seed": 20260826,
+  "device": "cpu",
+  "epochs": 20,
+  "image_size": 224,
+  "batch_size": 32,
+  "learning_rate": 0.0005,
+  "unfreeze_backbone_blocks": 6,
+  "label_smoothing": 0.02,
+  "elapsed_seconds": 164.6495625000025,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.185444672965101,
+      "train_macro_f1": 0.48779795441493085,
+      "validation_loss": 1.2500009467300859,
+      "validation_macro_f1": 0.4722106743326334
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.8650240166706241,
+      "train_macro_f1": 0.6697809141189937,
+      "validation_loss": 1.2303897142410278,
+      "validation_macro_f1": 0.5498636523728323
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.6657174158171525,
+      "train_macro_f1": 0.7813902794317273,
+      "validation_loss": 1.2097571197065335,
+      "validation_macro_f1": 0.5401965030043848
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.5196813442729625,
+      "train_macro_f1": 0.8525602544521219,
+      "validation_loss": 1.2696552959460656,
+      "validation_macro_f1": 0.5582654207534283
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.5440408467118296,
+      "train_macro_f1": 0.8140846539958265,
+      "validation_loss": 1.6380944275161595,
+      "validation_macro_f1": 0.5437893705123122
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.41716661645034886,
+      "train_macro_f1": 0.8882745166958969,
+      "validation_loss": 1.5225891881776088,
+      "validation_macro_f1": 0.537950937950938
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.3707390993551501,
+      "train_macro_f1": 0.911123644079515,
+      "validation_loss": 1.78185762942416,
+      "validation_macro_f1": 0.5349905369516774
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.3697369680607733,
+      "train_macro_f1": 0.893891326214924,
+      "validation_loss": 1.730847404998483,
+      "validation_macro_f1": 0.5489112626182548
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.310718857339504,
+      "train_macro_f1": 0.9200685257089294,
+      "validation_loss": 1.6085417872493706,
+      "validation_macro_f1": 0.5477718336736891
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.2921901106458357,
+      "train_macro_f1": 0.9402875207231497,
+      "validation_loss": 1.558786815809972,
+      "validation_macro_f1": 0.5592342268231206
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.2608935436239754,
+      "train_macro_f1": 0.9403712804904464,
+      "validation_loss": 1.5900487274799533,
+      "validation_macro_f1": 0.5608886643369402
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.27278124750224575,
+      "train_macro_f1": 0.9435115096807745,
+      "validation_loss": 1.66742558155245,
+      "validation_macro_f1": 0.5529106222434773
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.26230351753791425,
+      "train_macro_f1": 0.9559649761158382,
+      "validation_loss": 1.7687464084440065,
+      "validation_macro_f1": 0.536503351720743
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.24573710805234097,
+      "train_macro_f1": 0.9726526633658837,
+      "validation_loss": 1.7408674804909716,
+      "validation_macro_f1": 0.5515503827824495
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.2601254274980503,
+      "train_macro_f1": 0.9373867289747861,
+      "validation_loss": 1.6804047973410596,
+      "validation_macro_f1": 0.5484951983454048
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.27133766879042615,
+      "train_macro_f1": 0.9454632740013966,
+      "validation_loss": 1.6552525145336263,
+      "validation_macro_f1": 0.5552363255193444
+    },
+    {
+      "epoch": 17,
+      "train_loss": 0.22712645888892635,
+      "train_macro_f1": 0.9746083652558473,
+      "validation_loss": 1.627434786083629,
+      "validation_macro_f1": 0.5604194144315732
+    },
+    {
+      "epoch": 18,
+      "train_loss": 0.22301717793527837,
+      "train_macro_f1": 0.9777979937057435,
+      "validation_loss": 1.6499149938231532,
+      "validation_macro_f1": 0.5595883090078136
+    },
+    {
+      "epoch": 19,
+      "train_loss": 0.21896403896319752,
+      "train_macro_f1": 0.9719923996970871,
+      "validation_loss": 1.6591932333788826,
+      "validation_macro_f1": 0.5503169920005619
+    },
+    {
+      "epoch": 20,
+      "train_loss": 0.227487123303985,
+      "train_macro_f1": 0.9620365260238861,
+      "validation_loss": 1.6561637549724393,
+      "validation_macro_f1": 0.5622679475490785
+    }
+  ],
+  "best_validation_macro_f1": 0.5622679475490785,
+  "checkpoint": "ml\\runs\\classification\\sids-general-insect-classification-v2.0-run2\\best.pt",
+  "checkpoint_bytes": 6199145,
+  "checkpoint_sha256": "e8035da56673c39ec07990120ec250ba0c9eb4205f69f0ba6e7f22f6c57b8a34",
+  "test_data_read": false,
+  "environment": {
+    "python": "3.12.10",
+    "torch": "2.15.0+cpu",
+    "torchvision": "0.29.2+cpu"
+  }
+}

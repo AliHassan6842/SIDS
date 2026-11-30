@@ -12,7 +12,8 @@ if ((Test-Path -LiteralPath $target) -and -not $Force) {
 
 function New-RandomSecret([int]$bytes = 32) {
     $buffer = New-Object byte[] $bytes
-    [Security.Cryptography.RandomNumberGenerator]::Fill($buffer)
+    $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+    $rng.GetBytes($buffer)
     return [Convert]::ToBase64String($buffer).TrimEnd('=').Replace('+', '-').Replace('/', '_')
 }
 

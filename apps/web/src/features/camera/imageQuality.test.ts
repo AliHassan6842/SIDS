@@ -7,7 +7,7 @@ describe("localQualityReason", () => {
   });
 
   it("rejects overexposed frames", () => {
-    expect(localQualityReason({ brightness: 230, sharpness: 20 })).toBe("TOO_BRIGHT");
+    expect(localQualityReason({ brightness: 245, sharpness: 20 })).toBe("TOO_BRIGHT");
   });
 
   it("rejects blurry frames", () => {

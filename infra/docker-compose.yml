@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: sids-postgres
+    environment:
+      POSTGRES_USER: ${DATABASE_USER:-sids_user}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-sids_password}
+      POSTGRES_DB: ${DATABASE_NAME:-sids}
+    ports:
+      - "${DATABASE_PORT:-5432}:5432"
+    volumes:
+      - sids_pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  sids_pgdata:

@@ -66,6 +66,7 @@ const generalInsect: ScanResult = {
     description: "A reviewed common mosquito class.",
     kind: "GENERAL_INSECT",
     affectedCrops: [],
+    affectedCropCategories: ["None (non-crop — breeds in standing water)"],
     guidance: null,
     generalGuidance: {
       harmSummary: "Some mosquitoes can bite and may transmit disease.",
@@ -92,6 +93,8 @@ describe("ResultPage", () => {
     expect(screen.getByRole("heading", { name: "Rice leaf roller" })).toBeInTheDocument();
     expect(screen.getByText("Confidence 92%")).toBeInTheDocument();
     expect(screen.getByLabelText("Detected insect location")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Likely affected crops" })).toBeInTheDocument();
+    expect(screen.getByText("Rice")).toBeInTheDocument();
     expect(screen.getByText("Conserve natural enemies.")).toBeInTheDocument();
     expect(screen.getByText(/Identification alone does not determine/)).toBeInTheDocument();
   });
@@ -103,13 +106,27 @@ describe("ResultPage", () => {
     expect(screen.queryByText("Rice leaf roller")).not.toBeInTheDocument();
   });
 
-  it("renders Java-owned general insect harm and safe-removal guidance", () => {
+  it("renders Java-owned general insect harm, affected crop categories, and safe-removal guidance", () => {
     renderResult(generalInsect);
     expect(screen.getByRole("heading", { name: "House mosquito" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Likely affected crops" })).toBeInTheDocument();
+    expect(screen.getByText("None (non-crop — breeds in standing water)")).toBeInTheDocument();
     expect(screen.getByText("Some mosquitoes can bite and may transmit disease.")).toBeInTheDocument();
     expect(screen.getByText("Use window screens and remove standing water.")).toBeInTheDocument();
     expect(screen.queryByText("Possible crop damage")).not.toBeInTheDocument();
     expect(screen.getByText(/Do not touch or handle an insect/)).toBeInTheDocument();
+  });
+
+  it("renders a specific crop pest matched during GENERAL_INSECT mode", () => {
+    renderResult({
+      ...known,
+      id: "40000000-0000-0000-0000-000000000004",
+      mode: "GENERAL_INSECT",
+      crop: null,
+    });
+    expect(screen.getByRole("heading", { name: "Rice leaf roller" })).toBeInTheDocument();
+    expect(screen.getByText("Rice")).toBeInTheDocument();
+    expect(screen.getByText("Possible crop damage")).toBeInTheDocument();
   });
 
   it("keeps consent separate from expert review submission", async () => {

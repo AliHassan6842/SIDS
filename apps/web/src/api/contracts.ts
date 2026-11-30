@@ -56,6 +56,7 @@ export interface Pest {
   supported?: boolean;
   kind: PestKind;
   affectedCrops: Crop[];
+  affectedCropCategories?: string[];
   guidance?: PestGuidance | null;
   generalGuidance: GeneralInsectGuidance | null;
 }

@@ -24,6 +24,12 @@ export function PestDetailsPage() {
   if (!pest) return <div className="page"><PageHeader title="Insect information" back /><LoadingState /></div>;
   const guidance = pest.guidance;
   const generalGuidance = pest.generalGuidance;
+  const likelyAffectedCrops = Array.from(
+    new Set([
+      ...pest.affectedCrops.map((crop) => crop.name),
+      ...(pest.affectedCropCategories ?? []),
+    ]),
+  );
   return (
     <div className="page">
       <PageHeader title="Insect information" back />
@@ -32,6 +38,14 @@ export function PestDetailsPage() {
         <h1>{pest.commonName}</h1>
         {pest.scientificName ? <em>{pest.scientificName}</em> : null}
       </section>
+      {likelyAffectedCrops.length ? (
+        <section className="affected-crops affected-crops--detail" aria-labelledby={`affected-crops-${pest.id}`}>
+          <h2 id={`affected-crops-${pest.id}`}>Likely affected crops</h2>
+          <div className="affected-crops__chips">
+            {likelyAffectedCrops.map((cropLabel) => <span key={cropLabel} className="crop-chip">{cropLabel}</span>)}
+          </div>
+        </section>
+      ) : null}
       <div className="guidance-list">
         {pest.description ? <GuidanceItem title="What it is" content={pest.description} /> : null}
         {guidance?.damageDescription ? <GuidanceItem title="Possible crop damage" content={guidance.damageDescription} /> : null}
