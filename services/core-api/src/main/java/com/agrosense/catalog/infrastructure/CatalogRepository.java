@@ -52,11 +52,14 @@ public class CatalogRepository {
         if (rows.isEmpty()) throw new ApiException(HttpStatus.NOT_FOUND, "PEST_NOT_FOUND", "Supported pest was not found.", false);
         PestResponse pest = rows.getFirst();
         if (pest.kind() == PestKind.GENERAL_INSECT) {
+            List<String> cropCategories = jdbc.query(
+                "SELECT crop_category FROM general_insect_affected_crops WHERE pest_id=? ORDER BY display_order, crop_category",
+                (rs, row) -> rs.getString(1), pest.id());
             var guidance = jdbc.query("SELECT harm_summary,safe_removal,seek_expert_help_when,source_name,source_url,last_verified_at FROM general_insect_guidance WHERE pest_id=?",
                 (rs, row) -> new GeneralGuidanceResponse(rs.getString(1), lines(rs.getString(2)), lines(rs.getString(3)),
                     rs.getString(4), rs.getString(5), rs.getObject(6, java.time.LocalDate.class)), pest.id());
             return new PestResponse(pest.id(), pest.slug(), pest.kind(), pest.commonName(), pest.scientificName(),
-                pest.description(), List.of(), null, guidance.stream().findFirst().orElse(null), pest.imageUrl());
+                pest.description(), List.of(), cropCategories, null, guidance.stream().findFirst().orElse(null), pest.imageUrl());
         }
         List<CropResponse> crops = jdbc.query("SELECT c.id,c.slug,c.name,c.image_url,c.identification_supported FROM crops c JOIN crop_pests cp ON cp.crop_id=c.id WHERE cp.pest_id=? AND c.supported=TRUE ORDER BY c.name", this::crop, pest.id());
         var guidance = jdbc.query("SELECT damage_description,prevention,basic_management,expert_advice_note,source_name,source_url,last_verified_at FROM pest_guidance WHERE pest_id=?",
@@ -73,6 +76,11 @@ public class CatalogRepository {
     }
     public UUID generalInsectId(String slug) {
         List<UUID> ids = jdbc.query("SELECT id FROM pests WHERE slug=? AND supported=TRUE AND pest_kind='GENERAL_INSECT'",
+            (rs, row) -> rs.getObject(1, UUID.class), slug);
+        return ids.isEmpty() ? null : ids.getFirst();
+    }
+    public UUID cropPestId(String slug) {
+        List<UUID> ids = jdbc.query("SELECT id FROM pests WHERE slug=? AND supported=TRUE AND pest_kind='CROP_PEST'",
             (rs, row) -> rs.getObject(1, UUID.class), slug);
         return ids.isEmpty() ? null : ids.getFirst();
     }

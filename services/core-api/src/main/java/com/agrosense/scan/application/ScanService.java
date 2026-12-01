@@ -21,6 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class ScanService {
+    private static final double GENERAL_MODE_CROP_PEST_MIN_CONFIDENCE = 0.70;
     private final CatalogRepository catalog;
     private final ScanRepository scans;
     private final ImageSanitizer sanitizer;
@@ -54,9 +55,20 @@ public class ScanService {
             IdentifyResponse result = aiResponses.validate(ai.identify(sanitized, mode.name(), context.cropSlug(), requestId));
             UUID pestId = null;
             if (mode == IdentificationMode.GENERAL_INSECT) {
-                result = "REJECTED_IMAGE".equals(result.status())
-                    ? new IdentifyResponse("REJECTED_IMAGE", result.reason(), null, null)
-                    : new IdentifyResponse("UNKNOWN", "MODEL_UNAVAILABLE", null, null);
+                if ("IDENTIFIED".equals(result.status())) {
+                    String predictedSlug = result.prediction().pestId();
+                    pestId = catalog.generalInsectId(predictedSlug);
+                    if (pestId == null && result.prediction().confidence() >= GENERAL_MODE_CROP_PEST_MIN_CONFIDENCE) {
+                        pestId = catalog.cropPestId(predictedSlug);
+                    }
+                    if (pestId == null) {
+                        result = new IdentifyResponse("UNKNOWN", "CLASS_UNCERTAIN", null, result.model());
+                    }
+                } else if ("REJECTED_IMAGE".equals(result.status())) {
+                    result = new IdentifyResponse("REJECTED_IMAGE", result.reason(), null, null);
+                } else if ("UNKNOWN".equals(result.status()) && "MODEL_UNAVAILABLE".equals(result.reason())) {
+                    result = new IdentifyResponse("UNKNOWN", "MODEL_UNAVAILABLE", null, null);
+                }
             } else if ("IDENTIFIED".equals(result.status())) {
                 if (!catalog.supports(context.crop().id(), result.prediction().pestId())) {
                     result = new IdentifyResponse("UNKNOWN", "CLASS_UNCERTAIN", null, result.model());

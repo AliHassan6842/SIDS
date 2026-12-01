@@ -94,11 +94,12 @@ class ScanServiceCleanupTest {
             new Prediction("household-beetle", 0.99, null),
             new Model("future-general-model", "0.1.0", "research-only"));
         when(ai.identify(sanitized, "GENERAL_INSECT", null, "request-1")).thenReturn(identified);
+        when(catalog.generalInsectId("household-beetle")).thenReturn(null);
         when(scans.get(any(UUID.class), eq(userId))).thenAnswer(invocation -> {
             UUID id = invocation.getArgument(0);
             return Optional.of(new ScanRepository.Row(id, userId, IdentificationMode.GENERAL_INSECT,
                 null, null, null, null, false, "new/image-key.jpg", "UNKNOWN", OffsetDateTime.now(),
-                null, null, null, null, null, null, "MODEL_UNAVAILABLE",
+                null, null, null, null, null, null, "CLASS_UNCERTAIN",
                 true, OffsetDateTime.now(), "NOT_SUBMITTED"));
         });
 
@@ -106,12 +107,83 @@ class ScanServiceCleanupTest {
 
         verify(scans).insert(any(UUID.class), eq(userId), eq(IdentificationMode.GENERAL_INSECT), isNull(),
             eq("new/image-key.jpg"), eq(true), argThat(aiResult -> "UNKNOWN".equals(aiResult.status())
-                && "MODEL_UNAVAILABLE".equals(aiResult.reason()) && aiResult.prediction() == null
-                && aiResult.model() == null), isNull());
+                && "CLASS_UNCERTAIN".equals(aiResult.reason()) && aiResult.prediction() == null), isNull());
         org.assertj.core.api.Assertions.assertThat(result.status()).isEqualTo("UNKNOWN");
         org.assertj.core.api.Assertions.assertThat(result.crop()).isNull();
         org.assertj.core.api.Assertions.assertThat(result.pest()).isNull();
-        org.assertj.core.api.Assertions.assertThat(result.model()).isNull();
+    }
+
+    @Test
+    void generalInsectAcceptsSupportedGeneralCatalogClass() {
+        UUID mosquitoId = UUID.randomUUID();
+        IdentifyResponse identified = new IdentifyResponse("IDENTIFIED", null,
+            new Prediction("mosquito", 0.98, null),
+            new Model("sids-general-insect-classifier", "1.0.0", "sids-general-insect-classification-v1.2"));
+        when(ai.identify(sanitized, "GENERAL_INSECT", null, "request-1")).thenReturn(identified);
+        when(catalog.generalInsectId("mosquito")).thenReturn(mosquitoId);
+        when(scans.get(any(UUID.class), eq(userId))).thenAnswer(invocation -> {
+            UUID id = invocation.getArgument(0);
+            return Optional.of(new ScanRepository.Row(id, userId, IdentificationMode.GENERAL_INSECT,
+                null, null, null, null, false, "new/image-key.jpg", "IDENTIFIED", OffsetDateTime.now(),
+                "mosquito", 0.98, null, "sids-general-insect-classifier", "1.0.0",
+                "sids-general-insect-classification-v1.2", null, false, null, "NOT_SUBMITTED"));
+        });
+
+        var result = service.create(userId, IdentificationMode.GENERAL_INSECT, null, false, upload, "request-1");
+
+        verify(scans).insert(any(UUID.class), eq(userId), eq(IdentificationMode.GENERAL_INSECT), isNull(),
+            eq("new/image-key.jpg"), eq(false), same(identified), eq(mosquitoId));
+        org.assertj.core.api.Assertions.assertThat(result.status()).isEqualTo("IDENTIFIED");
+        org.assertj.core.api.Assertions.assertThat(result.confidence()).isEqualTo(0.98);
+    }
+
+    @Test
+    void generalInsectMatchesConfidentSpecificCropPestAcrossCrops() {
+        UUID whiteflyId = UUID.randomUUID();
+        IdentifyResponse identified = new IdentifyResponse("IDENTIFIED", null,
+            new Prediction("cotton-whitefly", 0.84, new BoundingBox(0.1, 0.2, 0.3, 0.3)),
+            new Model("sids-rice-pest-detector", "1.0.0", "sids-rice-pest-detection-v1.3"));
+        when(ai.identify(sanitized, "GENERAL_INSECT", null, "request-1")).thenReturn(identified);
+        when(catalog.generalInsectId("cotton-whitefly")).thenReturn(null);
+        when(catalog.cropPestId("cotton-whitefly")).thenReturn(whiteflyId);
+        when(scans.get(any(UUID.class), eq(userId))).thenAnswer(invocation -> {
+            UUID id = invocation.getArgument(0);
+            return Optional.of(new ScanRepository.Row(id, userId, IdentificationMode.GENERAL_INSECT,
+                null, null, null, null, false, "new/image-key.jpg", "IDENTIFIED", OffsetDateTime.now(),
+                "cotton-whitefly", 0.84, new BoundingBox(0.1, 0.2, 0.3, 0.3), "sids-rice-pest-detector", "1.0.0",
+                "sids-rice-pest-detection-v1.3", null, false, null, "NOT_SUBMITTED"));
+        });
+
+        var result = service.create(userId, IdentificationMode.GENERAL_INSECT, null, false, upload, "request-1");
+
+        verify(scans).insert(any(UUID.class), eq(userId), eq(IdentificationMode.GENERAL_INSECT), isNull(),
+            eq("new/image-key.jpg"), eq(false), same(identified), eq(whiteflyId));
+        org.assertj.core.api.Assertions.assertThat(result.status()).isEqualTo("IDENTIFIED");
+        org.assertj.core.api.Assertions.assertThat(result.crop()).isNull();
+    }
+
+    @Test
+    void generalInsectRejectsLowConfidenceSpecificCropPestAsUncertain() {
+        IdentifyResponse identified = new IdentifyResponse("IDENTIFIED", null,
+            new Prediction("cotton-whitefly", 0.62, new BoundingBox(0.1, 0.2, 0.3, 0.3)),
+            new Model("sids-rice-pest-detector", "1.0.0", "sids-rice-pest-detection-v1.3"));
+        when(ai.identify(sanitized, "GENERAL_INSECT", null, "request-1")).thenReturn(identified);
+        when(catalog.generalInsectId("cotton-whitefly")).thenReturn(null);
+        when(scans.get(any(UUID.class), eq(userId))).thenAnswer(invocation -> {
+            UUID id = invocation.getArgument(0);
+            return Optional.of(new ScanRepository.Row(id, userId, IdentificationMode.GENERAL_INSECT,
+                null, null, null, null, false, "new/image-key.jpg", "UNKNOWN", OffsetDateTime.now(),
+                null, null, null, "sids-rice-pest-detector", "1.0.0",
+                "sids-rice-pest-detection-v1.3", "CLASS_UNCERTAIN", false, null, "NOT_SUBMITTED"));
+        });
+
+        var result = service.create(userId, IdentificationMode.GENERAL_INSECT, null, false, upload, "request-1");
+
+        verify(catalog, never()).cropPestId("cotton-whitefly");
+        verify(scans).insert(any(UUID.class), eq(userId), eq(IdentificationMode.GENERAL_INSECT), isNull(),
+            eq("new/image-key.jpg"), eq(false), argThat(aiResult -> "UNKNOWN".equals(aiResult.status())
+                && "CLASS_UNCERTAIN".equals(aiResult.reason()) && aiResult.prediction() == null), isNull());
+        org.assertj.core.api.Assertions.assertThat(result.status()).isEqualTo("UNKNOWN");
     }
 
     @Test

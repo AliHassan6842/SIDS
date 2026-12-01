@@ -13,8 +13,8 @@ export interface CapturedFrame {
 }
 
 export const localQualityReason = ({ brightness, sharpness }: FrameMetrics): ValidationReason | null => {
-  if (brightness < 45) return "TOO_DARK";
-  if (brightness > 220) return "TOO_BRIGHT";
+  if (brightness < 38) return "TOO_DARK";
+  if (brightness > 240) return "TOO_BRIGHT";
   if (sharpness < 5.5) return "TOO_BLURRY";
   return null;
 };

@@ -26,6 +26,7 @@ class CatalogRepositoryTest {
         jdbc.execute("CREATE TABLE crop_pests(crop_id UUID, pest_id UUID, PRIMARY KEY(crop_id,pest_id))");
         jdbc.execute("CREATE TABLE pest_guidance(pest_id UUID PRIMARY KEY, damage_description VARCHAR(1000), prevention VARCHAR(1000), basic_management VARCHAR(1000), expert_advice_note VARCHAR(1000), source_name VARCHAR(255), source_url VARCHAR(1000), last_verified_at DATE)");
         jdbc.execute("CREATE TABLE general_insect_guidance(pest_id UUID PRIMARY KEY, harm_summary VARCHAR(1000), safe_removal VARCHAR(1000), seek_expert_help_when VARCHAR(1000), source_name VARCHAR(255), source_url VARCHAR(1000), last_verified_at DATE)");
+        jdbc.execute("CREATE TABLE general_insect_affected_crops(pest_id UUID, crop_category VARCHAR(120), display_order INT, PRIMARY KEY(pest_id, crop_category))");
         repository = new CatalogRepository(jdbc);
         riceId = UUID.randomUUID();
         leafRollerId = UUID.randomUUID();
@@ -41,6 +42,8 @@ class CatalogRepositoryTest {
         jdbc.update("INSERT INTO general_insect_guidance VALUES (?,?,?,?,?,?,?)", generalInsectId,
             "Category-level harm summary", "Remove one\nRemove two", "Seek help one", "Reviewed source",
             "https://example.test/general", LocalDate.of(2026, 8, 26));
+        jdbc.update("INSERT INTO general_insect_affected_crops VALUES (?,?,?)", generalInsectId, "Cereals & grains (Rice, Corn, Wheat)", 1);
+        jdbc.update("INSERT INTO general_insect_affected_crops VALUES (?,?,?)", generalInsectId, "Fiber & row crops (Cotton)", 2);
     }
 
     @Test
@@ -73,11 +76,15 @@ class CatalogRepositoryTest {
         assertThat(insect.kind()).isEqualTo(com.agrosense.catalog.domain.PestKind.GENERAL_INSECT);
         assertThat(insect.scientificName()).isNull();
         assertThat(insect.affectedCrops()).isEmpty();
+        assertThat(insect.affectedCropCategories()).containsExactly(
+            "Cereals & grains (Rice, Corn, Wheat)", "Fiber & row crops (Cotton)");
         assertThat(insect.guidance()).isNull();
         assertThat(insect.generalGuidance().harmSummary()).isEqualTo("Category-level harm summary");
         assertThat(insect.generalGuidance().safeRemoval()).containsExactly("Remove one", "Remove two");
         assertThat(insect.generalGuidance().sourceUrl()).isEqualTo("https://example.test/general");
         assertThat(repository.generalInsectId("reviewed-general-insect")).isEqualTo(generalInsectId);
         assertThat(repository.generalInsectId("rice-leaf-roller")).isNull();
+        assertThat(repository.cropPestId("rice-leaf-roller")).isEqualTo(leafRollerId);
+        assertThat(repository.cropPestId("reviewed-general-insect")).isNull();
     }
 }

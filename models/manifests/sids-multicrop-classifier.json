@@ -1,0 +1,105 @@
+{
+  "model_id": "sids-multicrop-classifier",
+  "version": "2.0.0",
+  "task": "classification",
+  "classes": {
+    "0": "american-bollworm",
+    "1": "brown-planthopper",
+    "2": "citrus-psylla",
+    "3": "cotton-aphid",
+    "4": "cotton-jassid",
+    "5": "cotton-mealybug",
+    "6": "cotton-whitefly",
+    "7": "desert-locust",
+    "8": "fall-armyworm",
+    "9": "green-lacewing",
+    "10": "healthy-foliage",
+    "11": "ladybird-beetle",
+    "12": "maize-stem-borer",
+    "13": "oriental-fruit-fly",
+    "14": "pink-bollworm",
+    "15": "rice-leaf-roller",
+    "16": "rice-water-weevil",
+    "17": "spotted-bollworm",
+    "18": "tobacco-cutworm",
+    "19": "tomato-bacterial-spot",
+    "20": "tomato-early-blight",
+    "21": "tomato-late-blight",
+    "22": "tomato-leafminer",
+    "23": "tomato-yellow-leaf-curl-virus",
+    "24": "two-spotted-spider-mite",
+    "25": "unknown-insect",
+    "26": "yellow-stem-borer"
+  },
+  "crop_classes": {
+    "citrus": [
+      "citrus-psylla",
+      "cotton-aphid",
+      "desert-locust",
+      "green-lacewing",
+      "ladybird-beetle",
+      "oriental-fruit-fly"
+    ],
+    "corn": [
+      "american-bollworm",
+      "desert-locust",
+      "fall-armyworm",
+      "green-lacewing",
+      "ladybird-beetle",
+      "maize-stem-borer"
+    ],
+    "cotton": [
+      "american-bollworm",
+      "cotton-aphid",
+      "cotton-jassid",
+      "cotton-mealybug",
+      "cotton-whitefly",
+      "desert-locust",
+      "green-lacewing",
+      "ladybird-beetle",
+      "pink-bollworm",
+      "spotted-bollworm",
+      "tobacco-cutworm",
+      "two-spotted-spider-mite"
+    ],
+    "rice": [
+      "brown-planthopper",
+      "desert-locust",
+      "green-lacewing",
+      "ladybird-beetle",
+      "rice-leaf-roller",
+      "rice-water-weevil",
+      "yellow-stem-borer"
+    ],
+    "tomato": [
+      "american-bollworm",
+      "cotton-whitefly",
+      "desert-locust",
+      "green-lacewing",
+      "ladybird-beetle",
+      "tobacco-cutworm",
+      "tomato-bacterial-spot",
+      "tomato-early-blight",
+      "tomato-late-blight",
+      "tomato-leafminer",
+      "tomato-yellow-leaf-curl-virus",
+      "two-spotted-spider-mite"
+    ],
+    "wheat": [
+      "cotton-aphid",
+      "desert-locust",
+      "green-lacewing",
+      "ladybird-beetle"
+    ]
+  },
+  "artifact_path": "../artifacts/sids_multicrop_cls_v2.pt",
+  "sha256": "fde55ccdafab37ff1a8c6e85a74900e24f100b059bac072abc1a5abd91dad7c1",
+  "input_size": 224,
+  "acceptance_threshold": 0.5,
+  "dataset_version": "sids-unified-colab-v2.0",
+  "evaluation_summary": {
+    "status": "COLAB_GPU_IMPORTED",
+    "inference_views": "FULL_PLUS_CENTER_80_PERCENT",
+    "source_weights": "sids_multicrop_cls_v2.pt"
+  }
+}

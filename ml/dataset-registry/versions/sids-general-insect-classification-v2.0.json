@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "dataset_id": "sids-general-insect-classification-v2.0",
+  "task": "coarse-general-insect-open-set-classification",
+  "status": "PREPARED_OPEN_SET_CANDIDATE_NOT_TRAINED_NOT_PROMOTED",
+  "source": "inaturalist-research-grade-v1-api",
+  "crop_category_metadata": {
+    "beetle": {
+      "taxon_name": "Coleoptera",
+      "likely_affected_crop_categories": [
+        "rice",
+        "corn",
+        "beet",
+        "cotton",
+        "vegetables"
+      ],
+      "crop_relevance": "MIXED_CROP_PEST_AND_BENEFICIAL"
+    },
+    "grasshopper": {
+      "taxon_name": "Caelifera",
+      "likely_affected_crop_categories": [
+        "rice",
+        "corn",
+        "wheat",
+        "cotton",
+        "pasture"
+      ],
+      "crop_relevance": "FOLIAGE_DEFOLIATOR"
+    },
+    "mosquito": {
+      "taxon_name": "Culicidae",
+      "likely_affected_crop_categories": [],
+      "crop_relevance": "NON_CROP_PUBLIC_HEALTH_VECTOR"
+    }
+  },
+  "prepared_relative_path": "ml/data/prepared/sids-general-insect-classification-v2.0",
+  "prepared_counts": {
+    "known": {
+      "beetle": {
+        "train": 89,
+        "val": 21,
+        "test": 30
+      },
+      "grasshopper": {
+        "train": 91,
+        "val": 21,
+        "test": 28
+      },
+      "mosquito": {
+        "train": 90,
+        "val": 21,
+        "test": 29
+      }
+    },
+    "unknown": {
+      "train": {
+        "odonata": 47
+      },
+      "calibration": {
+        "mantodea": 40
+      },
+      "test": {
+        "hemiptera": 24
+      }
+    }
+  },
+  "preparation_report": "ml/reports/sids-general-insect-classification-v2.0-preparation.json",
+  "preparation_report_sha256": "5a28d63513b498b2267ae620f86878038dc01233846aa548e3021d8a0fd735bb",
+  "promotion": {
+    "allowed": false,
+    "reason": "Training and sealed evaluation not yet executed"
+  }
+}

@@ -26,6 +26,10 @@ def test_health() -> None:
 
 def test_ready_requires_primary_and_small_subject_models() -> None:
     with TestClient(app) as client:
+        client.app.state.detector = getattr(client.app.state, "detector", None) or SimpleNamespace()
+        client.app.state.small_subject_detector = (
+            getattr(client.app.state, "small_subject_detector", None) or SimpleNamespace()
+        )
         assert client.get("/ready").status_code == 200
         client.app.state.small_subject_detector = None
         response = client.get("/ready")
@@ -125,6 +129,38 @@ def test_general_insect_mode_quality_checks_without_using_crop_model() -> None:
     assert response.json()["status"] == "UNKNOWN"
     assert response.json()["reason"] in {"MODEL_UNAVAILABLE", "NO_DETECTION"}
     assert response.json()["prediction"] is None
+
+
+def test_general_insect_mode_matches_confident_crop_pest_across_crops() -> None:
+    crop_detector = SimpleNamespace(
+        identify=lambda rgb, crop_id, min_confidence=None: Detection(
+            Prediction(
+                pestId="cotton-whitefly",
+                confidence=0.88,
+                bbox=BoundingBox(x=0.2, y=0.2, width=0.3, height=0.3),
+            )
+        )
+        if crop_id is None
+        else None
+    )
+    with TestClient(app) as client:
+        client.app.state.manifest = SimpleNamespace(
+            model_id="sids-rice-pest-detector",
+            version="1.0.0",
+            dataset_version="sids-rice-pest-detection-v1.3",
+            acceptance_threshold=0.66,
+        )
+        client.app.state.detector = crop_detector
+        response = client.post(
+            "/internal/v1/identify",
+            headers={"X-SIDS-Service-Token": SERVICE_TOKEN},
+            data={"mode": "GENERAL_INSECT"},
+            files={"image": ("whitefly.jpg", np_random_image(), "image/jpeg")},
+        )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "IDENTIFIED"
+    assert response.json()["prediction"]["pestId"] == "cotton-whitefly"
 
 
 def test_crop_mode_requires_crop_id() -> None:

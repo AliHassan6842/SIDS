@@ -14,7 +14,7 @@ from sids_ai.core.config import get_settings
 from sids_ai.core.errors import ImageRejected, ModelUnavailable
 from sids_ai.image.decoder import decode_and_sanitize
 from sids_ai.image.quality import assess_quality
-from sids_ai.insect.model import PestDetector, GeneralInsectClassifier
+from sids_ai.insect.model import GeneralInsectClassifier, MultiCropClassifier, PestDetector
 from sids_ai.registry.manifest import ModelManifest, load_manifest
 from sids_ai.schemas import (
     IdentificationMode,
@@ -51,7 +51,7 @@ async def lifespan(app: FastAPI):
         app.state.detector = PestDetector(manifest)
         await _warm_detector(app.state.detector, manifest)
         logger.info("approved_model_loaded model_id=%s version=%s", manifest.model_id, manifest.version)
-    except ModelUnavailable as exc:
+    except (ModelUnavailable, OSError, RuntimeError, ValueError) as exc:
         app.state.manifest = None
         app.state.detector = None
         logger.warning("approved_model_unavailable reason=%s", str(exc))
@@ -65,7 +65,7 @@ async def lifespan(app: FastAPI):
             small_subject_manifest.model_id,
             small_subject_manifest.version,
         )
-    except ModelUnavailable as exc:
+    except (ModelUnavailable, OSError, RuntimeError, ValueError) as exc:
         app.state.small_subject_manifest = None
         app.state.small_subject_detector = None
         logger.warning("small_subject_model_unavailable reason=%s", str(exc))
@@ -79,11 +79,25 @@ async def lifespan(app: FastAPI):
         else:
             app.state.general_insect_manifest = None
             app.state.general_insect_detector = None
-    except ModelUnavailable as exc:
+    except (ModelUnavailable, OSError, RuntimeError, ValueError) as exc:
         app.state.general_insect_manifest = None
         app.state.general_insect_detector = None
         logger.warning("general_insect_model_unavailable reason=%s", str(exc))
-        
+
+    try:
+        if settings.multicrop_classifier_manifest:
+            mc_manifest = load_manifest(settings.multicrop_classifier_manifest)
+            app.state.multicrop_manifest = mc_manifest
+            app.state.multicrop_classifier = MultiCropClassifier(mc_manifest)
+            logger.info("multicrop_classifier_loaded model_id=%s version=%s", mc_manifest.model_id, mc_manifest.version)
+        else:
+            app.state.multicrop_manifest = None
+            app.state.multicrop_classifier = None
+    except (ModelUnavailable, OSError, RuntimeError, ValueError) as exc:
+        app.state.multicrop_manifest = None
+        app.state.multicrop_classifier = None
+        logger.warning("multicrop_classifier_unavailable reason=%s", str(exc))
+
     yield
 
 
@@ -183,7 +197,53 @@ async def identify(
                 prediction=None,
                 model=_unavailable_metadata(),
             )
-            
+
+        crop_manifest: ModelManifest | None = getattr(request.app.state, "manifest", None)
+        crop_detector: PestDetector | None = getattr(request.app.state, "detector", None)
+        if crop_manifest is not None and crop_detector is not None:
+            crop_threshold = max(crop_manifest.acceptance_threshold, 0.72)
+            async with inference_slots:
+                crop_detection = await asyncio.to_thread(
+                    crop_detector.identify,
+                    decoded.rgb,
+                    None,
+                    crop_threshold,
+                )
+            if crop_detection is not None:
+                return IdentifyResponse(
+                    status=IdentificationStatus.IDENTIFIED,
+                    reason=None,
+                    prediction=crop_detection.prediction,
+                    model=ModelMetadata(
+                        id=crop_manifest.model_id,
+                        version=crop_manifest.version,
+                        datasetVersion=crop_manifest.dataset_version,
+                    ),
+                )
+
+        mc_manifest: ModelManifest | None = getattr(request.app.state, "multicrop_manifest", None)
+        mc_classifier: MultiCropClassifier | None = getattr(request.app.state, "multicrop_classifier", None)
+        if mc_manifest is not None and mc_classifier is not None:
+            mc_threshold = max(mc_manifest.acceptance_threshold, 0.72)
+            async with inference_slots:
+                mc_detection = await asyncio.to_thread(
+                    mc_classifier.identify,
+                    decoded.rgb,
+                    None,
+                    mc_threshold,
+                )
+            if mc_detection is not None:
+                return IdentifyResponse(
+                    status=IdentificationStatus.IDENTIFIED,
+                    reason=None,
+                    prediction=mc_detection.prediction,
+                    model=ModelMetadata(
+                        id=mc_manifest.model_id,
+                        version=mc_manifest.version,
+                        datasetVersion=mc_manifest.dataset_version,
+                    ),
+                )
+
         gen_manifest: ModelManifest | None = getattr(request.app.state, "general_insect_manifest", None)
         gen_detector: GeneralInsectClassifier | None = getattr(request.app.state, "general_insect_detector", None)
         
@@ -251,15 +311,33 @@ async def identify(
             version=manifest.version,
             datasetVersion=manifest.dataset_version,
         )
-    if detector is None:
+    mc_manifest = getattr(request.app.state, "multicrop_manifest", None)
+    mc_classifier = getattr(request.app.state, "multicrop_classifier", None)
+    if detector is None and mc_classifier is None:
         return IdentifyResponse(
             status=IdentificationStatus.UNKNOWN,
             reason=UnknownReason.MODEL_UNAVAILABLE,
             prediction=None,
             model=metadata,
         )
-    async with inference_slots:
-        detection = await asyncio.to_thread(detector.identify, decoded.rgb, crop_id)
+    detection = None
+    if detector is not None:
+        async with inference_slots:
+            detection = await asyncio.to_thread(detector.identify, decoded.rgb, crop_id)
+    if detection is None and mc_classifier is not None and mc_manifest is not None:
+        async with inference_slots:
+            mc_detection = await asyncio.to_thread(mc_classifier.identify, decoded.rgb, crop_id)
+        if mc_detection is not None:
+            return IdentifyResponse(
+                status=IdentificationStatus.IDENTIFIED,
+                reason=None,
+                prediction=mc_detection.prediction,
+                model=ModelMetadata(
+                    id=mc_manifest.model_id,
+                    version=mc_manifest.version,
+                    datasetVersion=mc_manifest.dataset_version,
+                ),
+            )
     if detection is None:
         if subject_size_warning:
             return IdentifyResponse(

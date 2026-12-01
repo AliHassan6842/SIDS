@@ -62,3 +62,18 @@ python colab/colab_distillation_runner.py \
   --download-public-parquet \
   --direct-yolov8n-seg-finetune
 ```
+
+---
+
+## 4. Importing the Colab `.pt` Model into the SIDS Web App
+
+Once `sids_yolov8n_seg_finetuned.pt` finishes downloading from Colab:
+
+1. Copy it to `models/artifacts/sids-pest-detector-v2.0.0.pt`.
+2. Run the manifest bridge from the repository root to map all 22 taxonomy classes and affected crops into `models/manifests/sids-pest-detector.json`:
+
+```powershell
+python ml/scripts/import_colab_model.py --weights models/artifacts/sids-pest-detector-v2.0.0.pt --input-size 640
+```
+
+3. Restart `core-api` and `ai-service` (via `run-sids.bat`) so the web app picks up the new model.

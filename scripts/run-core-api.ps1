@@ -16,7 +16,8 @@ foreach ($line in Get-Content -LiteralPath $environmentFile) {
 $apiDirectory = Join-Path $root 'services\core-api'
 Push-Location $apiDirectory
 try {
-    & .\mvnw.cmd spring-boot:run
+    $mvnCmd = if (Get-Command mvn.cmd -ErrorAction SilentlyContinue) { 'mvn.cmd' } else { '.\mvnw.cmd' }
+    & $mvnCmd spring-boot:run
     exit $LASTEXITCODE
 } finally {
     Pop-Location

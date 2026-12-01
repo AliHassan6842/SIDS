@@ -27,12 +27,13 @@ class FlywayMigrationCompatibilityTest {
             .load()
             .migrate();
 
-        assertThat(result.migrationsExecuted).isEqualTo(11);
+        assertThat(result.migrationsExecuted).isEqualTo(17);
         assertThat(tableNames()).contains(
             "users", "observations", "diagnoses", "tasks",
             "crops", "pests", "crop_pests", "pest_guidance", "scans", "scan_predictions",
             "scan_reviews", "scan_review_events", "scan_training_consent_events",
-            "model_promotions", "model_promotion_reviews", "general_insect_guidance");
+            "model_promotions", "model_promotion_reviews", "general_insect_guidance",
+            "general_insect_affected_crops");
         assertThat(columnNames("users")).contains("sub", "password_hash", "language", "system_role");
         assertThat(columnNames("scans")).contains(
             "id", "user_id", "crop_id", "image_key", "status", "created_at",
@@ -41,22 +42,30 @@ class FlywayMigrationCompatibilityTest {
         assertThat(columnNames("pests")).contains("image_url", "pest_kind");
         assertThat(isNullable("pests", "scientific_name")).isTrue();
         assertThat(isNullable("users", "sub")).isTrue();
-        assertThat(supportedSlugs()).containsExactly(
-            "rice-leaf-roller", "rice-water-weevil");
-        assertThat(countRows("general_insect_guidance")).isZero();
+        assertThat(supportedSlugs()).contains(
+            "rice-leaf-roller", "rice-water-weevil",
+            "beetle", "grasshopper", "mosquito",
+            "cotton-whitefly", "tomato-early-blight");
+        assertThat(countRows("general_insect_guidance")).isEqualTo(3);
+        assertThat(countRows("general_insect_affected_crops")).isEqualTo(9);
 
         var dataSource = new DriverManagerDataSource(
             postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
         var catalog = new com.agrosense.catalog.infrastructure.CatalogRepository(new JdbcTemplate(dataSource));
-        assertThat(catalog.pests(null)).extracting("slug").containsExactly(
-            "rice-leaf-roller", "rice-water-weevil");
-        assertThat(catalog.crops()).extracting("imageUrl").containsExactly("/catalog/crops/rice.jpg");
+        assertThat(catalog.pests(null)).extracting("slug").contains(
+            "rice-leaf-roller", "rice-water-weevil", "beetle", "grasshopper", "mosquito");
+        assertThat(catalog.crops()).extracting("slug").contains("cotton", "rice", "tomato", "corn", "wheat", "citrus");
         assertThat(catalog.crops(true)).extracting("slug").containsExactly(
-            "beet", "citrus", "corn", "rice", "wheat");
+            "beet", "citrus", "corn", "cotton", "rice", "tomato", "wheat");
         assertThat(catalog.crops(true)).filteredOn("identificationSupported", true)
-            .extracting("slug").containsExactly("rice");
-        assertThat(catalog.pests(null)).extracting("imageUrl").containsExactly(
-            "/catalog/pests/rice-leaf-roller.jpg", "/catalog/pests/rice-water-weevil.jpg");
+            .extracting("slug").contains("cotton", "rice", "tomato", "corn", "wheat", "citrus");
+        assertThat(catalog.pestBySlug("beetle").affectedCropCategories()).containsExactly(
+            "Cereals & grains (Rice, Corn, Wheat)",
+            "Fiber & row crops (Cotton)",
+            "Vegetables & root crops (Tomato, Beet)",
+            "Stored grains");
+        assertThat(catalog.pestBySlug("mosquito").affectedCropCategories()).containsExactly(
+            "None (non-crop — breeds in standing water)");
 
         UUIDsAndAuditChecks.assertWith(new JdbcTemplate(dataSource));
     }

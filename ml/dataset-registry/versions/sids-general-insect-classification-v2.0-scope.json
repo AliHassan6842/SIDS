@@ -4,6 +4,7 @@
   "dataset_id": "sids-general-insect-classification-v2.0",
   "status": "TAXONOMY_FROZEN_BEFORE_FETCH",
   "task": "coarse-general-insect-open-set-classification",
+  "crop_category_schema_version": 1,
   "supported_classes": [
     {
       "model_index": 0,
@@ -12,7 +13,10 @@
       "inaturalist_taxon_id": 47208,
       "rank": "order",
       "scientific_name": null,
-      "product_claim": "coarse beetle group only"
+      "product_claim": "coarse beetle group only",
+      "likely_affected_crop_categories": ["rice", "corn", "beet", "cotton", "vegetables"],
+      "crop_relevance": "MIXED_CROP_PEST_AND_BENEFICIAL",
+      "crop_relevance_note": "Includes foliage/root-feeding beetles and weevils as well as beneficial predatory beetles."
     },
     {
       "model_index": 1,
@@ -21,7 +25,10 @@
       "inaturalist_taxon_id": 67688,
       "rank": "suborder",
       "scientific_name": null,
-      "product_claim": "coarse grasshopper group only"
+      "product_claim": "coarse grasshopper group only",
+      "likely_affected_crop_categories": ["rice", "corn", "wheat", "cotton", "pasture"],
+      "crop_relevance": "FOLIAGE_DEFOLIATOR",
+      "crop_relevance_note": "Chewing insects that can defoliate cereals, cotton, and forage crops."
     },
     {
       "model_index": 2,
@@ -30,9 +37,38 @@
       "inaturalist_taxon_id": 52134,
       "rank": "family",
       "scientific_name": null,
-      "product_claim": "coarse mosquito group only"
+      "product_claim": "coarse mosquito group only",
+      "likely_affected_crop_categories": [],
+      "crop_relevance": "NON_CROP_PUBLIC_HEALTH_VECTOR",
+      "crop_relevance_note": "Standing-water biting vector; not a direct crop-feeding agricultural pest."
     }
   ],
+  "crop_category_metadata": {
+    "beetle": {
+      "taxon_name": "Coleoptera",
+      "likely_affected_crop_categories": ["rice", "corn", "beet", "cotton", "vegetables"],
+      "crop_relevance": "MIXED_CROP_PEST_AND_BENEFICIAL"
+    },
+    "grasshopper": {
+      "taxon_name": "Caelifera",
+      "likely_affected_crop_categories": ["rice", "corn", "wheat", "cotton", "pasture"],
+      "crop_relevance": "FOLIAGE_DEFOLIATOR"
+    },
+    "mosquito": {
+      "taxon_name": "Culicidae",
+      "likely_affected_crop_categories": [],
+      "crop_relevance": "NON_CROP_PUBLIC_HEALTH_VECTOR"
+    }
+  },
+  "recommended_training": {
+    "architecture": "mobilenet_v3_small",
+    "image_size": 224,
+    "epochs": 20,
+    "batch_size": 32,
+    "learning_rate": 0.0003,
+    "unfreeze_backbone_blocks": 3,
+    "label_smoothing": 0.05
+  },
   "allowed_photo_licenses": ["CC0", "CC-BY", "CC-BY-SA"],
   "observation_quality_grade": "research",
   "minimum_usable_per_supported_class": 120,

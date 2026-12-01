@@ -6,10 +6,12 @@ import argparse
 import hashlib
 import json
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
 from io import BytesIO
 from pathlib import Path
 
@@ -20,19 +22,78 @@ API = "https://api.inaturalist.org/v1/observations"
 USER_AGENT = "SIDS-FYP-reproducible-dataset-fetch/1.0"
 ALLOWED = {"cc0", "cc-by", "cc-by-sa"}
 TAXA = {
-    "beetle": {"taxon_id": 47208, "taxon_name": "Coleoptera", "role": "known", "target": 180},
-    "grasshopper": {"taxon_id": 67688, "taxon_name": "Caelifera", "role": "known", "target": 180},
-    "mosquito": {"taxon_id": 52134, "taxon_name": "Culicidae", "role": "known", "target": 180},
-    "odonata": {"taxon_id": 47792, "taxon_name": "Odonata", "role": "unsupported-insect", "target": 60},
-    "mantodea": {"taxon_id": 48112, "taxon_name": "Mantodea", "role": "unsupported-insect", "target": 60},
-    "hemiptera": {"taxon_id": 47744, "taxon_name": "Hemiptera", "role": "unsupported-insect", "target": 60},
+    "beetle": {
+        "taxon_id": 47208,
+        "taxon_name": "Coleoptera",
+        "role": "known",
+        "target": 140,
+        "likely_affected_crop_categories": ["rice", "corn", "beet", "cotton", "vegetables"],
+        "crop_relevance": "MIXED_CROP_PEST_AND_BENEFICIAL",
+    },
+    "grasshopper": {
+        "taxon_id": 67688,
+        "taxon_name": "Caelifera",
+        "role": "known",
+        "target": 140,
+        "likely_affected_crop_categories": ["rice", "corn", "wheat", "cotton", "pasture"],
+        "crop_relevance": "FOLIAGE_DEFOLIATOR",
+    },
+    "mosquito": {
+        "taxon_id": 52134,
+        "taxon_name": "Culicidae",
+        "role": "known",
+        "target": 140,
+        "likely_affected_crop_categories": [],
+        "crop_relevance": "NON_CROP_PUBLIC_HEALTH_VECTOR",
+    },
+    "odonata": {
+        "taxon_id": 47792,
+        "taxon_name": "Odonata",
+        "role": "unsupported-insect",
+        "target": 60,
+        "likely_affected_crop_categories": [],
+        "crop_relevance": "UNSUPPORTED_OOD_INSECT",
+    },
+    "mantodea": {
+        "taxon_id": 48112,
+        "taxon_name": "Mantodea",
+        "role": "unsupported-insect",
+        "target": 60,
+        "likely_affected_crop_categories": [],
+        "crop_relevance": "UNSUPPORTED_OOD_INSECT",
+    },
+    "hemiptera": {
+        "taxon_id": 47744,
+        "taxon_name": "Hemiptera",
+        "role": "unsupported-insect",
+        "target": 60,
+        "likely_affected_crop_categories": [],
+        "crop_relevance": "UNSUPPORTED_OOD_INSECT",
+    },
 }
 
 
-def get_json(url: str) -> dict:
+def get_json(url: str, max_attempts: int = 4) -> dict:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        return json.load(response)
+    last_error: Exception | None = None
+    for attempt in range(max_attempts):
+        try:
+            with urllib.request.urlopen(request, timeout=25) as response:
+                return json.load(response)
+        except urllib.error.HTTPError as exc:
+            last_error = exc
+            if exc.code not in {429, 500, 502, 503, 504} or attempt + 1 >= max_attempts:
+                raise
+            retry_after = exc.headers.get("Retry-After") if exc.headers else None
+            delay = float(retry_after) if retry_after and retry_after.isdigit() else 2.0 * (attempt + 1)
+            time.sleep(delay)
+        except (urllib.error.URLError, TimeoutError) as exc:
+            last_error = exc
+            if attempt + 1 >= max_attempts:
+                raise
+            time.sleep(2.0 * (attempt + 1))
+    assert last_error is not None
+    raise last_error
 
 
 def download(candidate: dict, output_root: Path) -> dict:
@@ -88,13 +149,13 @@ def main() -> None:
     candidates = []
     for slug, taxon in TAXA.items():
         observations = []
-        for page in range(1, 4):
+        for page in range(1, 3):
             parameters = {
                 "taxon_id": taxon["taxon_id"],
                 "quality_grade": "research",
                 "photos": "true",
                 "photo_license": "cc0,cc-by,cc-by-sa",
-                "per_page": 200,
+                "per_page": 100,
                 "page": page,
                 "order_by": "id",
                 "order": "desc",
@@ -104,7 +165,8 @@ def main() -> None:
             snapshot = output / "api-pages" / f"{slug}-page-{page}.json"
             snapshot.write_text(json.dumps(document, separators=(",", ":")), encoding="utf-8")
             observations.extend(document["results"])
-            time.sleep(1.0)
+            print(json.dumps({"class": slug, "page": page, "fetched": len(document["results"])}), flush=True)
+            time.sleep(1.5)
         photographer_counts: Counter[int] = Counter()
         selected = []
         for observation in observations:
@@ -121,7 +183,7 @@ def main() -> None:
             if not qualifying:
                 continue
             photo = qualifying[0]
-            url = photo.get("medium_url") or photo["url"].replace("square.", "medium.")
+            photo_url = photo.get("medium_url") or photo["url"].replace("square.", "medium.")
             selected.append(
                 {
                     "dataset": "inaturalist-research-grade-v1-api",
@@ -129,10 +191,13 @@ def main() -> None:
                     "class_slug": slug,
                     "query_taxon_id": taxon["taxon_id"],
                     "query_taxon_name": taxon["taxon_name"],
+                    "likely_affected_crop_categories": taxon["likely_affected_crop_categories"],
+                    "crop_relevance": taxon["crop_relevance"],
                     "observation_id": observation["id"],
                     "observation_url": observation.get("uri") or f"https://www.inaturalist.org/observations/{observation['id']}",
                     "observed_taxon_id": (observation.get("taxon") or {}).get("id"),
                     "observed_taxon_name": (observation.get("taxon") or {}).get("name"),
+                    "place_guess": observation.get("place_guess"),
                     "quality_grade": observation.get("quality_grade"),
                     "photographer_id": photographer_id,
                     "photographer_login": user.get("login"),
@@ -140,8 +205,8 @@ def main() -> None:
                     "photo_license": photo["license_code"].upper(),
                     "photo_attribution": photo.get("attribution"),
                     "photo_original_dimensions": photo.get("original_dimensions"),
-                    "download_url": url,
-                    "api_query_url": url if False else API + "?" + urllib.parse.urlencode({"id": observation["id"]}),
+                    "download_url": photo_url,
+                    "api_query_url": API + "?" + urllib.parse.urlencode({"id": observation["id"]}),
                 }
             )
             photographer_counts[photographer_id] += 1
@@ -173,9 +238,18 @@ def main() -> None:
         for row in rows:
             if row["local_path"] not in retained_paths:
                 Path(row["local_path"]).unlink()
+    crop_category_metadata = {
+        slug: {
+            "taxon_name": taxon["taxon_name"],
+            "likely_affected_crop_categories": taxon["likely_affected_crop_categories"],
+            "crop_relevance": taxon["crop_relevance"],
+        }
+        for slug, taxon in TAXA.items()
+        if taxon["role"] == "known"
+    }
     manifest = {
         "schema_version": 1,
-        "fetched_at": "2026-08-26",
+        "fetched_at": datetime.now(timezone.utc).date().isoformat(),
         "api": API,
         "api_filter": {
             "quality_grade": "research",
@@ -185,6 +259,7 @@ def main() -> None:
             "maximum_photos_per_photographer_per_class": 4,
         },
         "taxa": TAXA,
+        "crop_category_metadata": crop_category_metadata,
         "verified_counts": dict(sorted(Counter(row["class_slug"] for row in retained).items())),
         "verified_bytes": sum(row["bytes"] for row in retained),
         "records": sorted(retained, key=lambda row: (row["class_slug"], row["observation_id"])),
